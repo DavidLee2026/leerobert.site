@@ -1,1158 +1,1219 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="David Lee（李维逸）—— AIGC 设计师 · AI 工程师。17 年商业视觉设计与 AI 工程实践。">
-<title>DAVID LEE · AIGC 设计师 · AI 工程师</title>
-<style>
-/* ============================================================
-   NEBULA 星云实验室 —— 单文件品牌站
-   视觉语言：深空底色 / 青·紫·粉三色光谱 / 玻璃拟态 / 辉光
-   ============================================================ */
-:root{
-  /* —— 色彩 token —— */
-  --bg-0:#04050c;            /* 深空最底层 */
-  --bg-1:#080a18;            /* 区块底 */
-  --bg-2:#0d1026;            /* 卡片衬底 */
-  --ink:#e9edff;             /* 主文字 */
-  --ink-dim:#a6aed2;         /* 次级文字 */
-  --ink-faint:#6b7298;       /* 弱文字 */
-  --cyan:#22d3ee;            /* 青 */
-  --violet:#a78bfa;          /* 紫 */
-  --pink:#f472b6;            /* 粉 */
-  --indigo:#6366f1;
-  --grad-spectrum:linear-gradient(100deg,var(--cyan) 0%,var(--violet) 50%,var(--pink) 100%);
-  --grad-spectrum-soft:linear-gradient(120deg,rgba(34,211,238,.16),rgba(167,139,250,.16),rgba(244,114,182,.16));
-  /* —— 玻璃拟态 token —— */
-  --glass-bg:rgba(255,255,255,.045);
-  --glass-bg-strong:rgba(255,255,255,.075);
-  --glass-border:rgba(255,255,255,.12);
-  --glass-hi:rgba(255,255,255,.55);
-  /* —— 辉光 —— */
-  --glow-cyan:0 0 28px rgba(34,211,238,.35);
-  --glow-violet:0 0 28px rgba(167,139,250,.38);
-  --glow-pink:0 0 28px rgba(244,114,182,.35);
-  /* —— 布局 —— */
-  --nav-h:66px;
-  --maxw:1160px;
-  --radius:18px;
-  --radius-sm:12px;
-  --ease:cubic-bezier(.2,.65,.25,1);
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>David Lee | AIGC 设计师 &amp; 独立开发者</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --faint: #86868b;
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.08);
+      --border: rgba(0, 0, 0, 0.06);
+      --radius: 22px;
 
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  background:var(--bg-0);
-  color:var(--ink);
-  font-family:"SF Pro Display","PingFang SC","HarmonyOS Sans SC","Segoe UI",system-ui,-apple-system,"Helvetica Neue","Microsoft YaHei",sans-serif;
-  line-height:1.7;
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-}
-::selection{background:rgba(167,139,250,.4);color:#fff}
-img,svg{display:block}
-a{color:inherit;text-decoration:none}
-button{font:inherit;border:none;background:none;color:inherit;cursor:pointer}
-section{position:relative;scroll-margin-top:calc(var(--nav-h) + 14px)}
+      /* 回归第一版的紧凑比例：基准 80px，桌面端每张卡片统一高度 240px (3 × 80px) */
+      --unit: 80px;
+      --row-h: 240px;
+      --gap: 18px;
+    }
 
-/* 深空氛围：全页固定星尘 + 可滚动视差光团 */
-.stardust{
-  position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:
-    radial-gradient(1px 1px at 12% 22%,rgba(233,237,255,.5) 0,transparent 100%),
-    radial-gradient(1px 1px at 28% 68%,rgba(233,237,255,.34) 0,transparent 100%),
-    radial-gradient(1.5px 1.5px at 44% 12%,rgba(34,211,238,.5) 0,transparent 100%),
-    radial-gradient(1px 1px at 58% 42%,rgba(233,237,255,.4) 0,transparent 100%),
-    radial-gradient(1.5px 1.5px at 66% 84%,rgba(167,139,250,.5) 0,transparent 100%),
-    radial-gradient(1px 1px at 78% 30%,rgba(244,114,182,.45) 0,transparent 100%),
-    radial-gradient(1px 1px at 88% 62%,rgba(233,237,255,.35) 0,transparent 100%),
-    radial-gradient(1.5px 1.5px at 94% 8%,rgba(34,211,238,.4) 0,transparent 100%);
-  background-size:520px 520px;
-}
-.orb{
-  position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;
-  opacity:.5;will-change:transform;
-}
-.orb-1{width:560px;height:560px;background:radial-gradient(circle,rgba(34,211,238,.32),transparent 70%);top:-140px;left:-120px}
-.orb-2{width:640px;height:640px;background:radial-gradient(circle,rgba(167,139,250,.30),transparent 70%);top:32%;right:-200px}
-.orb-3{width:520px;height:520px;background:radial-gradient(circle,rgba(244,114,182,.24),transparent 70%);top:62%;left:-160px}
-.orb-4{width:460px;height:460px;background:radial-gradient(circle,rgba(99,102,241,.26),transparent 70%);bottom:-140px;right:14%}
-.grid-lines{
-  position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background-image:
-    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-  background-size:56px 56px;
-  mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 30%,transparent 75%);
-  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 30%,transparent 75%);
-}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 20px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; }
 
-/* ============ 导航 ============ */
-.nav{
-  position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 clamp(18px,4vw,48px);
-  transition:background .35s ease,box-shadow .35s ease,border-color .35s ease;
-  border-bottom:1px solid transparent;
-}
-.nav.scrolled{
-  background:rgba(6,8,20,.72);
-  -webkit-backdrop-filter:blur(18px) saturate(150%);
-  backdrop-filter:blur(18px) saturate(150%);
-  border-bottom-color:var(--glass-border);
-  box-shadow:0 8px 32px rgba(0,0,0,.35);
-}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:15px}
-.brand-mark{
-  width:30px;height:30px;border-radius:9px;flex:none;
-  background:conic-gradient(from 210deg,var(--cyan),var(--violet),var(--pink),var(--cyan));
-  display:grid;place-items:center;
-  box-shadow:var(--glow-violet);
-}
-.brand-mark svg{width:16px;height:16px;color:#fff}
-.brand small{font-weight:500;font-size:12px;color:var(--ink-dim);letter-spacing:.3em;margin-left:2px}
-.nav-links{display:flex;align-items:center;gap:6px;list-style:none}
-.nav-links a{
-  display:block;padding:7px 15px;border-radius:999px;font-size:14px;color:var(--ink-dim);
-  transition:color .25s,background .25s;
-}
-.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.nav-links a.active{
-  color:var(--ink);
-  background:linear-gradient(120deg,rgba(34,211,238,.16),rgba(167,139,250,.18),rgba(244,114,182,.16));
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
-}
-.nav-cta{
-  padding:8px 18px;border-radius:999px;font-size:13.5px;font-weight:600;color:#04101a;
-  background:var(--grad-spectrum);box-shadow:var(--glow-violet);
-  transition:transform .25s var(--ease),box-shadow .25s;
-}
-.nav-cta:hover{transform:translateY(-1px);box-shadow:0 0 32px rgba(167,139,250,.55)}
-.nav-burger{display:none;flex-direction:column;gap:5px;padding:10px}
-.nav-burger span{width:20px;height:2px;background:var(--ink);border-radius:2px;transition:transform .3s,opacity .3s}
-.nav-burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.nav-burger.open span:nth-child(2){opacity:0}
-.nav-burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    /* ── 顶栏（80px） ── */
+    header {
+      height: var(--unit);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 0 6px;
+      gap: 16px;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    nav { display: flex; gap: 24px; align-items: center; }
+    nav a {
+      color: var(--muted);
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--text); }
+    .header-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .header-clock i {
+      width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: block;
+    }
 
-/* ============ 通用区块头 ============ */
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(20px,4vw,32px)}
-.sec{padding:clamp(84px,11vw,132px) 0;position:relative;z-index:1}
-.sec-head{max-width:680px;margin-bottom:clamp(36px,5vw,56px)}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:8px;
-  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--cyan);
-  margin-bottom:14px;
-}
-.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
-.sec-title{
-  font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:.02em;line-height:1.25;
-  background:var(--grad-spectrum);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.sec-sub{margin-top:14px;color:var(--ink-dim);font-size:15.5px}
+    /* ── Bento 主网格：严格等高 240px，端正利落 ── */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: var(--row-h);
+      gap: var(--gap);
+    }
+    .card {
+      height: 100%;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.028);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      scroll-margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.065);
+    }
+    .col-2 { grid-column: span 2; }
+    .col-3 { grid-column: span 3; }
 
-/* ============ Hero ============ */
-.hero{
-  position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;
-  text-align:center;overflow:hidden;z-index:1;
-}
-#nebula{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.hero-inner{position:relative;z-index:2;padding:calc(var(--nav-h) + 40px) 24px 96px;max-width:860px}
-.hero-badge{
-  display:inline-flex;align-items:center;gap:9px;padding:7px 16px;border-radius:999px;
-  font-size:12.5px;letter-spacing:.18em;color:var(--ink-dim);
-  background:var(--glass-bg);border:1px solid var(--glass-border);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  margin-bottom:28px;
-}
-.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.4s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
-.hero h1{
-  font-size:clamp(42px,8.4vw,84px);font-weight:900;line-height:1.06;letter-spacing:.02em;
-}
-.hero h1 .en{
-  background:var(--grad-spectrum);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 26px rgba(167,139,250,.35));
-}
-.hero h1 .zh{display:block;font-size:.52em;font-weight:800;color:var(--ink);margin-top:14px;letter-spacing:.34em}
-.hero-sub{
-  margin:26px auto 0;max-width:560px;color:var(--ink-dim);font-size:clamp(15px,2vw,17px);
-}
-.hero-cta{display:flex;gap:16px;justify-content:center;margin-top:40px;flex-wrap:wrap}
-.btn{
-  display:inline-flex;align-items:center;gap:9px;padding:14px 30px;border-radius:999px;
-  font-size:15px;font-weight:700;letter-spacing:.04em;transition:transform .25s var(--ease),box-shadow .25s,background .25s;
-}
-.btn-primary{color:#031018;background:var(--grad-spectrum);background-size:180% 100%;box-shadow:var(--glow-violet);animation:gradShift 6s ease infinite}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 44px rgba(167,139,250,.65)}
-.btn-ghost{
-  color:var(--ink);background:var(--glass-bg);border:1px solid var(--glass-border);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-}
-.btn-ghost:hover{transform:translateY(-2px);background:var(--glass-bg-strong);border-color:rgba(255,255,255,.24);box-shadow:0 0 28px rgba(34,211,238,.18)}
-@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.hero-scroll{
-  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-  color:var(--ink-faint);font-size:11px;letter-spacing:.3em;font-family:ui-monospace,Menlo,Consolas,monospace;
-}
-.mouse{width:22px;height:34px;border:1.5px solid var(--ink-faint);border-radius:12px;display:flex;justify-content:center;padding-top:6px}
-.mouse i{width:3px;height:7px;border-radius:2px;background:var(--cyan);animation:wheel 1.8s ease infinite}
-@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+    /* 状态徽章 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 4px 11px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
 
-/* ============ 玻璃卡片（产品） ============ */
-.glass{
-  position:relative;border-radius:var(--radius);
-  background:var(--glass-bg);
-  border:1px solid var(--glass-border);
-  -webkit-backdrop-filter:blur(18px) saturate(140%);
-  backdrop-filter:blur(18px) saturate(140%);
-  box-shadow:0 18px 48px rgba(2,4,16,.42);
-}
-.glass::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(160deg,var(--glass-hi) 0%,transparent 22%);
-  opacity:.5;
-}
-.prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:22px}
-.prod-card{padding:30px 26px;transition:transform .4s var(--ease),border-color .35s,box-shadow .35s;will-change:transform}
-.prod-card:hover{
-  transform:translateY(-6px);
-  border-color:rgba(255,255,255,.24);
-  box-shadow:0 24px 64px rgba(2,4,16,.55),0 0 34px rgba(167,139,250,.16);
-}
-.prod-icon{
-  width:52px;height:52px;border-radius:14px;display:grid;place-items:center;margin-bottom:20px;
-  background:linear-gradient(140deg,rgba(34,211,238,.18),rgba(167,139,250,.2));
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 0 18px rgba(34,211,238,.12);
-  transition:transform .4s var(--ease);
-}
-.prod-card:nth-child(2) .prod-icon{background:linear-gradient(140deg,rgba(167,139,250,.2),rgba(244,114,182,.18))}
-.prod-card:nth-child(3) .prod-icon{background:linear-gradient(140deg,rgba(244,114,182,.18),rgba(34,211,238,.16))}
-.prod-card:nth-child(4) .prod-icon{background:linear-gradient(140deg,rgba(99,102,241,.22),rgba(34,211,238,.16))}
-.prod-card:hover .prod-icon{transform:scale(1.08) rotate(-4deg)}
-.prod-icon svg{width:26px;height:26px;color:var(--cyan)}
-.prod-card:nth-child(2) .prod-icon svg{color:var(--violet)}
-.prod-card:nth-child(3) .prod-icon svg{color:var(--pink)}
-.prod-card:nth-child(4) .prod-icon svg{color:#818cf8}
-.prod-card h3{font-size:19px;font-weight:700;letter-spacing:.02em;margin-bottom:10px}
-.prod-card p{font-size:14px;color:var(--ink-dim)}
-.prod-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
-.prod-tags span{
-  font-size:11.5px;padding:3px 10px;border-radius:999px;letter-spacing:.06em;
-  color:var(--ink-dim);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);
-}
-.prod-link{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-size:13.5px;font-weight:600;color:var(--cyan);letter-spacing:.04em}
-.prod-link svg{width:14px;height:14px;transition:transform .3s}
-.prod-card:hover .prod-link svg{transform:translateX(4px)}
+    h1 {
+      font-size: clamp(1.45rem, 2.3vw, 1.82rem);
+      line-height: 1.24;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      max-width: 580px;
+    }
 
-/* ============ 案例网格 ============ */
-.case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(306px,1fr));gap:22px}
-.case-card{
-  overflow:hidden;transition:transform .4s var(--ease),border-color .35s,box-shadow .35s;
-}
-.case-card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.22);box-shadow:0 24px 64px rgba(2,4,16,.55),0 0 30px rgba(34,211,238,.14)}
-.case-thumb{
-  position:relative;height:190px;display:grid;place-items:center;overflow:hidden;
-  background:
-    radial-gradient(120px 90px at 78% 18%,rgba(255,255,255,.22),transparent 70%),
-    radial-gradient(160px 130px at 20% 88%,rgba(255,255,255,.12),transparent 70%),
-    linear-gradient(140deg,#0e2b3d,#171133 55%,#2a1340);
-}
-.case-card:nth-child(2) .case-thumb{background:
-  radial-gradient(120px 90px at 78% 18%,rgba(255,255,255,.2),transparent 70%),
-  linear-gradient(140deg,#101b3d,#1c1038 55%,#3a1140)}
-.case-card:nth-child(3) .case-thumb{background:
-  radial-gradient(120px 90px at 78% 18%,rgba(255,255,255,.2),transparent 70%),
-  linear-gradient(140deg,#0e2f33,#12244a 55%,#31114a)}
-.case-card:nth-child(4) .case-thumb{background:
-  radial-gradient(120px 90px at 78% 18%,rgba(255,255,255,.2),transparent 70%),
-  linear-gradient(140deg,#2a1040,#171133 55%,#0e2b3d)}
-.case-card:nth-child(5) .case-thumb{background:
-  radial-gradient(120px 90px at 78% 18%,rgba(255,255,255,.2),transparent 70%),
-  linear-gradient(140deg,#13223f,#101b3d 55%,#1c1038)}
-.case-card:nth-child(6) .case-thumb{background:
-  radial-gradient(120px 90px at 78% 18%,rgba(255,255,255,.2),transparent 70%),
-  linear-gradient(140deg,#3a1140,#12244a 55%,#0e2f33)}
-.case-thumb::after{
-  content:"";position:absolute;inset:0;
-  background-image:radial-gradient(1.5px 1.5px at 15% 25%,rgba(255,255,255,.6),transparent 100%),
-    radial-gradient(1px 1px at 85% 70%,rgba(255,255,255,.45),transparent 100%),
-    radial-gradient(1px 1px at 55% 40%,rgba(255,255,255,.5),transparent 100%),
-    radial-gradient(1.5px 1.5px at 35% 80%,rgba(255,255,255,.4),transparent 100%);
-  background-size:240px 240px;
-}
-.case-thumb .constellation{position:absolute;inset:0;opacity:.85}
-.case-thumb svg.icon{width:58px;height:58px;color:rgba(255,255,255,.88);filter:drop-shadow(0 0 18px rgba(34,211,238,.5));z-index:1}
-.case-card:nth-child(2) .case-thumb svg.icon{filter:drop-shadow(0 0 18px rgba(167,139,250,.55))}
-.case-card:nth-child(3) .case-thumb svg.icon{filter:drop-shadow(0 0 18px rgba(244,114,182,.55))}
-.case-card:nth-child(4) .case-thumb svg.icon{filter:drop-shadow(0 0 18px rgba(34,211,238,.5))}
-.case-card:nth-child(5) .case-thumb svg.icon{filter:drop-shadow(0 0 18px rgba(167,139,250,.5))}
-.case-card:nth-child(6) .case-thumb svg.icon{filter:drop-shadow(0 0 18px rgba(244,114,182,.5))}
-.case-body{padding:22px 24px 24px}
-.case-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.case-tag{font-size:11px;letter-spacing:.16em;color:var(--cyan);font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
-.case-card:nth-child(2) .case-tag{color:var(--violet)}
-.case-card:nth-child(3) .case-tag{color:var(--pink)}
-.case-card:nth-child(4) .case-tag{color:var(--cyan)}
-.case-card:nth-child(5) .case-tag{color:var(--violet)}
-.case-card:nth-child(6) .case-tag{color:var(--pink)}
-.case-year{font-size:12px;color:var(--ink-faint);font-family:ui-monospace,Menlo,Consolas,monospace}
-.case-body h3{font-size:17px;font-weight:700;margin-bottom:6px}
-.case-body p{font-size:13.5px;color:var(--ink-dim)}
+    .tag-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag {
+      background: #f2f2f5;
+      color: #3a3a3c;
+      padding: 4px 11px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
 
-/* ============ 关于 / 团队 ============ */
-.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,64px);align-items:start}
-.about-text p{color:var(--ink-dim);font-size:15.5px;margin-bottom:16px}
-.about-text p strong{color:var(--ink);font-weight:600}
-.about-quote{
-  margin:26px 0 0;padding:22px 26px;border-radius:var(--radius-sm);
-  background:var(--grad-spectrum-soft);border:1px solid rgba(255,255,255,.12);
-  border-left:3px solid var(--violet);
-  font-size:15px;color:var(--ink);font-style:italic;
-}
-.about-quote footer{margin-top:10px;font-style:normal;font-size:13px;color:var(--ink-faint)}
-.value-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.value-chips span{
-  padding:6px 14px;border-radius:999px;font-size:12.5px;letter-spacing:.1em;
-  color:var(--ink-dim);background:rgba(255,255,255,.05);border:1px solid var(--glass-border);
-}
-.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-.team-card{padding:26px 22px;text-align:center;transition:transform .4s var(--ease),border-color .35s}
-.team-card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.22)}
-.avatar{
-  width:72px;height:72px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;
-  font-size:26px;font-weight:800;color:#fff;letter-spacing:.05em;
-  background:linear-gradient(140deg,var(--cyan),var(--violet));
-  box-shadow:var(--glow-cyan);
-  position:relative;
-}
-.team-card:nth-child(2) .avatar{background:linear-gradient(140deg,var(--violet),var(--pink));box-shadow:var(--glow-violet)}
-.team-card:nth-child(3) .avatar{background:linear-gradient(140deg,var(--pink),var(--indigo));box-shadow:var(--glow-pink)}
-.team-card:nth-child(4) .avatar{background:linear-gradient(140deg,var(--indigo),var(--cyan));box-shadow:var(--glow-violet)}
-.avatar::after{
-  content:"";position:absolute;inset:-4px;border-radius:50%;
-  border:1px dashed rgba(255,255,255,.35);animation:spin 14s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-.team-card h3{font-size:16.5px;font-weight:700}
-.team-card .role{font-size:12.5px;color:var(--cyan);letter-spacing:.12em;margin:4px 0 10px;font-family:ui-monospace,Menlo,Consolas,monospace}
-.team-card p{font-size:13px;color:var(--ink-dim)}
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
 
-/* ============ 数据 / 里程碑 ============ */
-.mile-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(36px,5vw,64px);align-items:start}
-.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.stat{
-  padding:26px 22px;border-radius:var(--radius-sm);text-align:left;
-  background:var(--glass-bg);border:1px solid var(--glass-border);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  transition:transform .35s var(--ease),border-color .3s;
-}
-.stat:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.22)}
-.stat-num{
-  font-size:clamp(26px,3.4vw,36px);font-weight:900;letter-spacing:.01em;line-height:1.2;
-  background:var(--grad-spectrum);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-}
-.stat-label{font-size:13px;color:var(--ink-dim);margin-top:6px;letter-spacing:.06em}
-.timeline{position:relative;padding-left:30px}
-.timeline::before{
-  content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
-  background:linear-gradient(180deg,var(--cyan),var(--violet),var(--pink));
-  border-radius:2px;opacity:.55;
-}
-.tl-item{position:relative;padding:0 0 30px 6px}
-.tl-item:last-child{padding-bottom:0}
-.tl-item::before{
-  content:"";position:absolute;left:-27px;top:7px;width:12px;height:12px;border-radius:50%;
-  background:var(--bg-0);border:2.5px solid var(--violet);
-  box-shadow:0 0 12px rgba(167,139,250,.8);
-}
-.tl-item:nth-child(odd)::before{border-color:var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.8)}
-.tl-item:nth-child(3)::before{border-color:var(--pink);box-shadow:0 0 12px rgba(244,114,182,.8)}
-.tl-year{
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.2em;
-  color:var(--cyan);font-weight:700;
-}
-.tl-item:nth-child(odd) .tl-year{color:var(--violet)}
-.tl-item:nth-child(3) .tl-year{color:var(--pink)}
-.tl-item h4{font-size:16.5px;font-weight:700;margin:4px 0 4px}
-.tl-item p{font-size:13.5px;color:var(--ink-dim)}
+    .card h2 {
+      font-size: 1.18rem;
+      margin-bottom: 5px;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.52;
+    }
 
-/* ============ 联系 ============ */
-.contact-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(32px,5vw,56px);align-items:start}
-.contact-info h3{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.3;margin-bottom:16px}
-.contact-info h3 .hl{background:var(--grad-spectrum);-webkit-background-clip:text;background-clip:text;color:transparent}
-.contact-info>p{color:var(--ink-dim);font-size:15px;max-width:420px}
-.contact-list{margin-top:30px;display:flex;flex-direction:column;gap:16px}
-.contact-item{display:flex;align-items:center;gap:14px}
-.contact-item .ci-ico{
-  width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;
-  background:var(--glass-bg);border:1px solid var(--glass-border);
-}
-.contact-item .ci-ico svg{width:18px;height:18px;color:var(--violet)}
-.contact-item b{display:block;font-size:13px;color:var(--ink-faint);font-weight:500;letter-spacing:.1em}
-.contact-item span{font-size:14.5px;color:var(--ink)}
-.form-card{padding:clamp(24px,3vw,36px)}
-.form-card h3{font-size:19px;font-weight:700;margin-bottom:4px}
-.form-card .form-sub{font-size:13.5px;color:var(--ink-dim);margin-bottom:24px}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:12.5px;color:var(--ink-faint);letter-spacing:.12em;margin-bottom:7px}
-.field input,.field textarea{
-  width:100%;padding:13px 16px;border-radius:12px;font:inherit;font-size:14.5px;color:var(--ink);
-  background:rgba(255,255,255,.05);border:1px solid var(--glass-border);
-  transition:border-color .25s,box-shadow .25s,background .25s;
-  resize:vertical;
-}
-.field input::placeholder,.field textarea::placeholder{color:var(--ink-faint)}
-.field input:focus,.field textarea:focus{
-  outline:none;border-color:rgba(34,211,238,.6);
-  box-shadow:0 0 0 3px rgba(34,211,238,.14),0 0 20px rgba(34,211,238,.12);
-  background:rgba(255,255,255,.07);
-}
-.form-card .btn-primary{width:100%;justify-content:center;margin-top:6px}
-.form-ok{
-  display:none;margin-top:16px;padding:14px 16px;border-radius:12px;font-size:14px;
-  color:var(--cyan);background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.3);
-}
-.form-ok.show{display:block;animation:fadeUp .5s var(--ease)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .accent-card {
+      background: linear-gradient(135deg, #eef6ff 0%, #f5f3ff 100%);
+    }
 
-/* ============ 页脚 ============ */
-.footer{
-  position:relative;z-index:1;border-top:1px solid var(--glass-border);
-  background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.25));
-  padding:64px 0 34px;margin-top:clamp(40px,6vw,80px);
-}
-.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
-.footer h4{font-size:13px;color:var(--ink);letter-spacing:.18em;margin-bottom:16px;font-weight:700}
-.footer p{font-size:13.5px;color:var(--ink-dim);max-width:300px;margin-top:14px}
-.footer ul{list-style:none}
-.footer li{margin-bottom:10px}
-.footer a{font-size:13.5px;color:var(--ink-dim);transition:color .25s}
-.footer a:hover{color:var(--cyan)}
-.footer .brand{margin-bottom:0}
-.socials{display:flex;gap:10px;margin-top:18px}
-.socials a{
-  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
-  background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--ink-dim);
-  transition:color .25s,border-color .25s,transform .25s var(--ease);
-}
-.socials a:hover{color:var(--pink);border-color:rgba(244,114,182,.4);transform:translateY(-3px)}
-.socials svg{width:17px;height:17px}
-.footer-bottom{
-  margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.07);
-  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
-  font-size:12.5px;color:var(--ink-faint);
-}
-.footer-bottom .heart{color:var(--pink)}
+    /* 按钮 */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 18px;
+      background: var(--text);
+      color: #fff;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      width: fit-content;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-ghost { background: rgba(0, 0, 0, 0.055); color: var(--text); }
 
-/* ============ 滚动渐入 ============ */
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s var(--ease)}
-.reveal.in-view{opacity:1;transform:none}
+    .feature-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .feature-chips span {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: #f5f5f7;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
 
-/* ============ 响应式 ============ */
-@media (max-width:920px){
-  .about-grid,.mile-grid,.contact-grid{grid-template-columns:1fr}
-  .footer-grid{grid-template-columns:1fr 1fr}
-  .nav-links{
-    position:fixed;top:var(--nav-h);left:14px;right:14px;flex-direction:column;align-items:stretch;
-    background:rgba(6,8,20,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-    border:1px solid var(--glass-border);border-radius:16px;padding:10px;
-    box-shadow:0 24px 60px rgba(0,0,0,.5);
-    opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .3s,transform .3s var(--ease);
-  }
-  .nav-links.open{opacity:1;transform:none;pointer-events:auto}
-  .nav-links a{padding:12px 16px;text-align:center}
-  .nav-cta-wrap{display:none}
-  .nav-burger{display:flex}
-}
-@media (max-width:560px){
-  .footer-grid{grid-template-columns:1fr}
-  .stat-grid{grid-template-columns:1fr 1fr}
-}
-/* 无障碍：减弱动效 */
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
-  .reveal{opacity:1;transform:none}
-}
-</style>
+    /* ── Gameso 游声：全幅 3D 像素背景撑满整张卡片 ── */
+    .gameso-card {
+      background: #141322;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .gameso-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 74% 26%, #3b2f6b 0%, #1a1830 56%, #11101d 100%);
+      perspective: 900px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .gameso-scene {
+      position: absolute;
+      inset: -6% -4% -6% -4%;
+      transform-style: preserve-3d;
+      transform: rotateX(8deg) rotateY(-8deg);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    /* 全幅像素地面网格 */
+    .gameso-floor {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: -8px;
+      height: 82px;
+      background:
+        linear-gradient(90deg, rgba(165, 180, 252, 0.2) 1px, transparent 1px) 0 0 / 22px 22px,
+        linear-gradient(0deg, rgba(165, 180, 252, 0.2) 1px, transparent 1px) 0 0 / 22px 22px,
+        linear-gradient(180deg, #272348 0%, #141226 100%);
+      border-top: 2px solid rgba(165, 180, 252, 0.35);
+      transform: rotateX(56deg);
+    }
+    /* 城堡靠右居中铺展，撑起整个右半画面 */
+    .px-castle {
+      position: absolute;
+      right: 4%;
+      bottom: 42px;
+      width: 270px;
+      opacity: 0.92;
+      filter: drop-shadow(6px 8px 0 rgba(8, 8, 18, 0.7));
+      transform: translateZ(-12px);
+    }
+    /* 战士与怪物在右侧空地对峙，略带动态微倾 */
+    .px-warrior {
+      position: absolute;
+      right: 33%;
+      bottom: 24px;
+      width: 78px;
+      transform: translateZ(24px) rotateZ(-4deg);
+      filter: drop-shadow(5px 7px 0 rgba(0, 0, 0, 0.55));
+      animation: warriorIdle 2.4s ease-in-out infinite;
+    }
+    .px-monster {
+      position: absolute;
+      right: 6%;
+      bottom: 24px;
+      width: 82px;
+      transform: translateZ(30px) rotateZ(4deg);
+      filter: drop-shadow(-5px 7px 0 rgba(0, 0, 0, 0.55));
+      animation: monsterIdle 2.1s ease-in-out infinite;
+    }
+    .px-spark {
+      position: absolute;
+      right: 24%;
+      bottom: 64px;
+      width: 24px;
+      transform: translateZ(38px);
+      animation: sparkPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes warriorIdle {
+      0%, 100% { transform: translateZ(24px) translateY(0) rotateZ(-4deg); }
+      50% { transform: translateZ(24px) translateY(-5px) rotateZ(-2deg); }
+    }
+    @keyframes monsterIdle {
+      0%, 100% { transform: translateZ(30px) translateY(0) rotateZ(4deg); }
+      50% { transform: translateZ(30px) translateY(-5px) rotateZ(6deg); }
+    }
+    @keyframes sparkPulse {
+      0%, 100% { transform: translateZ(38px) scale(0.85); opacity: 0.65; }
+      50% { transform: translateZ(38px) scale(1.15); opacity: 1; }
+    }
+    /* 左侧柔和遮罩，确保前景文字清晰、右侧场景通透 */
+    .gameso-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(90deg, rgba(16, 16, 24, 0.94) 0%, rgba(16, 16, 24, 0.78) 44%, rgba(16, 16, 24, 0.14) 82%, rgba(16, 16, 24, 0.05) 100%);
+      pointer-events: none;
+    }
+    .gameso-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-width: 58%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .gameso-card .card-label,
+    .gameso-card p { color: rgba(255, 255, 255, 0.78); }
+    .gameso-card .pill { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .gameso-card .btn { background: #ffffff; color: #1d1d1f; }
+
+    /* ── 绘心 Flow：左侧说明 + 右侧 Agent 编排示意 ── */
+    .flow-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 268px;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .flow-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .af-wrap {
+      height: 100%;
+      min-height: 0;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: linear-gradient(160deg, #fbf7f2 0%, #f3f2fb 100%);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+      overflow: hidden;
+    }
+    .af-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .af-title i {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      display: block;
+    }
+    /* 线与圆点共用 li 的同一个左侧原点：线在 3.5px 中线，圆点以 3.5px 为圆心 */
+    .af-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+    .af-list::before {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 3.5px;
+      bottom: 3.5px;
+      width: 1px;
+      background: linear-gradient(180deg, rgba(0, 113, 227, 0.35) 0%, rgba(0, 113, 227, 0.12) 100%);
+    }
+    .af-list li {
+      position: relative;
+      padding-left: 16px;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+    .af-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      margin-top: -3.5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #a9c8e8;
+      box-sizing: border-box;
+    }
+    .af-list li strong { font-weight: 600; color: var(--text); }
+    .af-list li span { color: var(--faint); font-size: 0.72rem; }
+
+    /* ── 非遗映像：稀有度卡背扇形，与 Gameso 同为深色卡 ── */
+    .heritage-card {
+      background: #0e1226;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .heritage-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 82% 18%, #1d2a55 0%, #0d1128 58%, #080a16 100%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .heritage-fan {
+      position: absolute;
+      right: 4px;
+      bottom: -26px;
+      width: 252px;
+      height: 240px;
+      transform-style: preserve-3d;
+    }
+    .tier-card {
+      position: absolute;
+      bottom: 0;
+      width: 126px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      transform-origin: 50% 100%;
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .tier-card.t1 { left: 0; transform: rotate(-16deg) translateY(26px); opacity: 0.95; }
+    .tier-card.t2 { left: 56px; transform: rotate(-5deg) translateY(12px); }
+    .tier-card.t3 { left: 112px; transform: rotate(9deg) translateY(0); }
+    .heritage-card:hover .tier-card.t1 { transform: rotate(-18deg) translateY(22px); }
+    .heritage-card:hover .tier-card.t2 { transform: rotate(-5deg) translateY(6px); }
+    .heritage-card:hover .tier-card.t3 { transform: rotate(11deg) translateY(-8px); }
+    .heritage-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(90deg, rgba(11, 14, 30, 0.96) 0%, rgba(11, 14, 30, 0.9) 40%, rgba(11, 14, 30, 0.42) 62%, rgba(11, 14, 30, 0.06) 90%, rgba(11, 14, 30, 0) 100%);
+      pointer-events: none;
+    }
+    .heritage-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-width: 62%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .heritage-card .card-label,
+    .heritage-card p { color: rgba(255, 255, 255, 0.78); }
+    .heritage-card .pill { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .heritage-card .feature-chips span { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.82); }
+    .heritage-card .btn { background: #ffffff; color: #1d1d1f; }
+
+    /* ── 星澈 IP 展示卡（端正布局，不歪扭） ── */
+    .ip-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+    .ip-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .ip-card .card-head { margin-bottom: 4px; }
+    .ip-card h2 { margin-bottom: 3px; }
+    .ip-card p { line-height: 1.45; }
+    .ip-card .feature-chips { margin-top: 6px; }
+    /* 表情包展示台：浅底衬白色圆角小格，六枚表情 3×2 */
+    .ip-stage {
+      position: relative;
+      height: 100%;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 75% 22%, rgba(163, 230, 53, 0.18), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.12), transparent 55%),
+        #f6f6f9;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .ip-stickers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      max-width: 214px;
+      padding: 8px;
+    }
+    .ip-sticker {
+      display: block;
+      background: #ffffff;
+      border-radius: 11px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ip-sticker:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+    }
+    .ip-sticker img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    /* ── GitHub 交互热力图（贴合 240px 高度） ── */
+    .gh-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .gh-link { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+    .gh-link:hover { text-decoration: underline; }
+    .gh-scroll { overflow-x: auto; padding: 2px 0; }
+    .gh-wrap {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      grid-template-rows: 14px auto;
+      gap: 4px 8px;
+      min-width: 560px;
+    }
+    .gh-months {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      gap: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--faint);
+    }
+    .gh-days {
+      grid-column: 1;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--faint);
+    }
+    .gh-days span { display: flex; align-items: center; justify-content: flex-end; }
+    .gh-grid {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 3px;
+    }
+    .gh-cell {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: #ebedf0;
+      outline: 1.5px solid transparent;
+      transition: transform 0.1s ease, outline-color 0.1s ease;
+    }
+    .gh-cell.l1 { background: #9be9a8; }
+    .gh-cell.l2 { background: #40c463; }
+    .gh-cell.l3 { background: #30a14e; }
+    .gh-cell.l4 { background: #216e39; }
+    .gh-cell.blank { background: transparent; pointer-events: none; }
+    .gh-cell[data-tip] { cursor: pointer; }
+    .gh-cell[data-tip]:hover {
+      outline-color: var(--text);
+      transform: scale(1.25);
+      z-index: 2;
+    }
+    .gh-tip {
+      position: fixed;
+      z-index: 9999;
+      background: #1d1d1f;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 7px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(-7px);
+      transition: opacity 0.12s ease;
+    }
+    .gh-tip.on { opacity: 1; }
+    .gh-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--faint);
+    }
+    .gh-legend { display: flex; align-items: center; gap: 4px; }
+    .gh-legend i { width: 9px; height: 9px; border-radius: 2px; display: block; background: #ebedf0; }
+    .gh-legend i:nth-child(2) { background: #9be9a8; }
+    .gh-legend i:nth-child(3) { background: #40c463; }
+    .gh-legend i:nth-child(4) { background: #30a14e; }
+    .gh-legend i:nth-child(5) { background: #216e39; }
+
+    /* 工具与文章列表 */
+    .quick-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quick-list a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #f5f5f7;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .quick-list a:hover { background: #e8e8ed; }
+    .quick-list span { color: var(--muted); font-size: 0.74rem; }
+
+    /* ── 品牌 SVG Logo 网格（5×2 精确贴合 240px） ── */
+    .brand-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .brand-logo {
+      background: #f5f5f7;
+      border-radius: 11px;
+      height: 48px;
+      padding: 6px 8px;
+      display: grid;
+      place-items: center;
+      color: #2c2c2e;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .brand-logo:hover {
+      background: #ececf0;
+      color: #000000;
+    }
+    .brand-logo svg {
+      width: 100%;
+      height: 26px;
+      display: block;
+    }
+
+    /* 社交链接胶囊 */
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .social-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .social-chip:hover {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    footer {
+      height: var(--unit);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--faint);
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+      }
+      .card { height: auto; min-height: 210px; }
+      .col-3 { grid-column: span 2; }
+      .gameso-content { max-width: 100%; }
+      .gameso-scrim { background: rgba(16, 16, 24, 0.72); }
+      .ip-card { grid-template-columns: 1fr; }
+      .flow-card { grid-template-columns: 1fr; }
+      .af-wrap { height: 210px; max-width: 320px; margin: 0 auto; }
+      .heritage-content { max-width: 100%; }
+      .heritage-fan { right: -24px; bottom: -46px; opacity: 0.55; }
+      .heritage-scrim { background: linear-gradient(90deg, rgba(11, 14, 30, 0.97) 0%, rgba(11, 14, 30, 0.93) 58%, rgba(11, 14, 30, 0.62) 100%); }
+      .ip-stage { height: 210px; max-width: 340px; margin: 0 auto; }
+      .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      header { height: auto; padding: 12px 0; flex-wrap: wrap; }
+      .bento { grid-template-columns: 1fr; }
+      .col-2, .col-3 { grid-column: span 1; }
+      nav { display: none; }
+    }
+  </style>
 </head>
-<body>
+<body id="top">
+  <div class="container">
+    <header>
+      <a class="logo" href="#top">
+        <span>David Lee</span>
+      </a>
+      <nav>
+        <a href="#products">独立产品</a>
+        <a href="#aigc">AIGC 作品</a>
+        <a href="blog/index.html">博客</a>
+        <a href="#contact">联系</a>
+      </nav>
+      <div class="header-clock"><i></i><span id="clock">SH --:--</span></div>
+    </header>
 
-<!-- 深空背景层 -->
-<div class="stardust" aria-hidden="true"></div>
-<div class="orb orb-1" data-parallax="0.12" aria-hidden="true"></div>
-<div class="orb orb-2" data-parallax="-0.08" aria-hidden="true"></div>
-<div class="orb orb-3" data-parallax="0.16" aria-hidden="true"></div>
-<div class="orb orb-4" data-parallax="-0.12" aria-hidden="true"></div>
+    <main class="bento">
+      <!-- Row 1: 3 + 1 (统一 240px 高) -->
+      <section class="card col-3">
+        <div>
+          <div class="badge"><span class="dot"></span> 探索 AIGC 与一人公司（OPC）中</div>
+          <h1>你好，我是 David Lee。用设计与代码构建 AI 时代的创意产品。</h1>
+          <p class="subtitle">
+            资深视觉设计师转型 AIGC 创作者与独立开发者，人工智能训练师（高级）。专注将商业视觉美学、大模型工作流与工程能力结合，把灵感变成可落地的产品。
+          </p>
+        </div>
+        <div class="tag-list">
+          <span class="tag">AIGC 视觉工作流</span>
+          <span class="tag">Python / Web 开发</span>
+          <span class="tag">LoRA 模型训练</span>
+          <span class="tag">UX / UI 设计</span>
+          <span class="tag">商业品牌视觉</span>
+        </div>
+      </section>
 
-<!-- ================= 导航 ================= -->
-<nav class="nav" id="nav" aria-label="主导航">
-  <a class="brand" href="#home" aria-label="DAVID LEE 首页">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="4.5"/>
-        <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-24 12 12)"/>
-        <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/>
-      </svg>
-    </span>
-    DAVID<small>LEE · AIGC × AI</small>
-  </a>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="#home" class="active">首页</a></li>
-    <li><a href="#products">服务能力</a></li>
-    <li><a href="#cases">精选项目</a></li>
-    <li><a href="#about">关于我</a></li>
-    <li><a href="#milestones">数据轨迹</a></li>
-    <li><a href="#contact">联系我</a></li>
-  </ul>
-  <div class="nav-cta-wrap">
-    <a href="#contact" class="nav-cta">联系我</a>
+      <section class="card accent-card">
+        <div>
+          <div class="card-label">Based In</div>
+          <h2>坐标上海</h2>
+          <p>从国际品牌视觉迈向 AI 全栈产品创造。</p>
+        </div>
+        <div class="btn-row">
+          <a href="#contact" class="btn">联系交流 →</a>
+        </div>
+      </section>
+
+      <!-- Row 2: Gameso 游声（深色，全幅 3D 像素背景）+ 服务过的品牌（浅色） -->
+      <section class="card col-2 gameso-card" id="products">
+        <div class="gameso-bg" aria-hidden="true">
+          <div class="gameso-scene" id="gamesoScene">
+            <div class="gameso-floor"></div>
+
+            <!-- 像素城堡 -->
+            <svg class="px-castle" viewBox="0 0 64 36" shape-rendering="crispEdges">
+              <rect x="4" y="3" width="1" height="1" fill="#fde68a"/>
+              <rect x="14" y="6" width="1" height="1" fill="#93c5fd"/>
+              <rect x="52" y="4" width="1" height="1" fill="#fde68a"/>
+              <rect x="59" y="8" width="1" height="1" fill="#c4b5fd"/>
+              <rect x="10" y="10" width="10" height="26" fill="#2e2a4a"/>
+              <rect x="44" y="10" width="10" height="26" fill="#2e2a4a"/>
+              <rect x="18" y="14" width="28" height="22" fill="#3a355e"/>
+              <rect x="8" y="8" width="3" height="3" fill="#4b4578"/>
+              <rect x="13" y="8" width="3" height="3" fill="#4b4578"/>
+              <rect x="18" y="8" width="3" height="3" fill="#4b4578"/>
+              <rect x="43" y="8" width="3" height="3" fill="#4b4578"/>
+              <rect x="48" y="8" width="3" height="3" fill="#4b4578"/>
+              <rect x="53" y="8" width="3" height="3" fill="#4b4578"/>
+              <rect x="26" y="4" width="12" height="12" fill="#4b4578"/>
+              <rect x="28" y="2" width="8" height="2" fill="#635c99"/>
+              <rect x="31" y="0" width="2" height="2" fill="#f43f5e"/>
+              <rect x="28" y="24" width="8" height="12" fill="#141224"/>
+              <rect x="29" y="22" width="6" height="2" fill="#141224"/>
+              <rect x="13" y="16" width="3" height="4" fill="#fbbf24"/>
+              <rect x="48" y="16" width="3" height="4" fill="#fbbf24"/>
+              <rect x="30" y="8" width="4" height="4" fill="#fde047"/>
+            </svg>
+
+            <!-- 3D 像素战士 -->
+            <svg class="px-warrior" viewBox="0 0 24 24" shape-rendering="crispEdges">
+              <rect x="3" y="10" width="4" height="8" fill="#dc2626"/>
+              <rect x="2" y="13" width="3" height="6" fill="#991b1b"/>
+              <rect x="8" y="2" width="5" height="2" fill="#ef4444"/>
+              <rect x="7" y="4" width="8" height="6" fill="#cbd5e1"/>
+              <rect x="13" y="4" width="2" height="6" fill="#64748b"/>
+              <rect x="9" y="6" width="5" height="2" fill="#0ea5e9"/>
+              <rect x="7" y="10" width="8" height="7" fill="#94a3b8"/>
+              <rect x="13" y="10" width="2" height="7" fill="#475569"/>
+              <rect x="9" y="12" width="3" height="3" fill="#38bdf8"/>
+              <rect x="7" y="17" width="3" height="4" fill="#475569"/>
+              <rect x="12" y="17" width="3" height="4" fill="#334155"/>
+              <rect x="16" y="11" width="3" height="2" fill="#f59e0b"/>
+              <rect x="18" y="4" width="2" height="9" fill="#e2e8f0"/>
+              <rect x="19" y="4" width="1" height="9" fill="#38bdf8"/>
+            </svg>
+
+            <!-- 碰撞火花 -->
+            <svg class="px-spark" viewBox="0 0 12 12" shape-rendering="crispEdges">
+              <rect x="5" y="1" width="2" height="3" fill="#fde047"/>
+              <rect x="5" y="8" width="2" height="3" fill="#fde047"/>
+              <rect x="1" y="5" width="3" height="2" fill="#fb923c"/>
+              <rect x="8" y="5" width="3" height="2" fill="#fb923c"/>
+              <rect x="5" y="5" width="2" height="2" fill="#ffffff"/>
+            </svg>
+
+            <!-- 3D 像素怪物 -->
+            <svg class="px-monster" viewBox="0 0 24 24" shape-rendering="crispEdges">
+              <rect x="6" y="3" width="2" height="3" fill="#facc15"/>
+              <rect x="16" y="3" width="2" height="3" fill="#facc15"/>
+              <rect x="5" y="6" width="14" height="12" fill="#a855f7"/>
+              <rect x="4" y="8" width="16" height="9" fill="#9333ea"/>
+              <rect x="17" y="8" width="3" height="9" fill="#6b21a8"/>
+              <rect x="6" y="17" width="12" height="3" fill="#7e22ce"/>
+              <rect x="7" y="10" width="3" height="3" fill="#bef264"/>
+              <rect x="13" y="10" width="3" height="3" fill="#bef264"/>
+              <rect x="8" y="11" width="1" height="1" fill="#1e1b4b"/>
+              <rect x="14" y="11" width="1" height="1" fill="#1e1b4b"/>
+              <rect x="8" y="15" width="6" height="2" fill="#1e1b4b"/>
+              <rect x="9" y="15" width="1" height="1" fill="#ffffff"/>
+              <rect x="12" y="15" width="1" height="1" fill="#ffffff"/>
+            </svg>
+          </div>
+        </div>
+        <div class="gameso-scrim" aria-hidden="true"></div>
+
+        <div class="gameso-content">
+          <div>
+            <div class="card-head">
+              <span class="card-label">Featured Product · 01</span>
+              <span class="pill">已上线</span>
+            </div>
+            <h2>Gameso 游声</h2>
+            <p>专为独立游戏开发者打造的网页端像素音效与 BGM 生成工具，几分钟定制复古声音资产。</p>
+          </div>
+          <div class="btn-row">
+            <a href="https://github.com/DavidLee2026/gameso" target="_blank" rel="noopener" class="btn">体验产品 ↗</a>
+          </div>
+        </div>
+      </section>
+
+
+
+      <!-- 绘心 Flow（已与非遗映像互换到第 3 行右侧） -->
+      <!-- Row 2 右侧：星澈 Star（2 列） -->
+      <section class="card col-2 ip-card" id="aigc">
+        <div class="ip-content">
+          <div>
+            <div class="card-head">
+              <span class="card-label">Original AI IP · 03</span>
+              <span class="pill">微信表情包已上线</span>
+            </div>
+            <h2>星澈 Star · 云绒村</h2>
+            <p>原创 Q 版科幻兔 AI 角色 IP，打通角色设定、三视图渲染到微信表情包上架全链路。</p>
+            <div class="feature-chips">
+              <span>角色三视图</span>
+              <span>16 枚微信表情包</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a href="#contact" class="btn btn-ghost">查看设定集 →</a>
+          </div>
+        </div>
+
+        <div class="ip-stage">
+          <div class="ip-stickers">
+            <picture class="ip-sticker">
+              <source srcset="media/star-stickers/star-eyes.webp" type="image/webp" />
+              <img src="media/star-stickers/star-eyes.jpg" alt="星澈表情：星星眼" width="176" height="176" loading="lazy" />
+            </picture>
+            <picture class="ip-sticker">
+              <source srcset="media/star-stickers/happy.webp" type="image/webp" />
+              <img src="media/star-stickers/happy.jpg" alt="星澈表情：开心" width="176" height="176" loading="lazy" />
+            </picture>
+            <picture class="ip-sticker">
+              <source srcset="media/star-stickers/smug.webp" type="image/webp" />
+              <img src="media/star-stickers/smug.jpg" alt="星澈表情：得意" width="176" height="176" loading="lazy" />
+            </picture>
+            <picture class="ip-sticker">
+              <source srcset="media/star-stickers/shy.webp" type="image/webp" />
+              <img src="media/star-stickers/shy.jpg" alt="星澈表情：害羞" width="176" height="176" loading="lazy" />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 3 左侧：绘心 Flow（2 列，右侧产品界面） -->
+      <section class="card col-2 flow-card">
+        <div class="flow-content">
+          <div>
+            <div class="card-head">
+              <span class="card-label">AI Engineering</span>
+              <span class="pill">多 Agent</span>
+            </div>
+            <h2>绘心 Flow</h2>
+            <p>AI 陪伴式绘画产品。纸笔搭配手机，只提供温和观察与技法反馈，绝不替你画。</p>
+          </div>
+          <div class="btn-row">
+            <a href="https://github.com/DavidLee2026/Flow" target="_blank" rel="noopener" class="btn">查看仓库 ↗</a>
+          </div>
+        </div>
+
+        <div class="af-wrap">
+          <div class="af-title"><i></i>Orchestrator 调度</div>
+          <ul class="af-list">
+            <li><strong>感知</strong><span>VLM 五维分析</span></li>
+            <li><strong>评估</strong><span>技法诊断与进步对比</span></li>
+            <li><strong>记忆</strong><span>JSON 读写，零 LLM 调用</span></li>
+            <li><strong>合成</strong><span>五层反馈与身份层</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Row 3 右侧：非遗映像（2 列，深色，稀有度卡背扇形） -->
+      <section class="card col-2 heritage-card" id="heritage">
+        <div class="heritage-bg" aria-hidden="true">
+          <div class="heritage-fan">
+            <img class="tier-card t1" src="media/heritage/tier-qing.jpg" alt="清赏卡背" loading="lazy" />
+            <img class="tier-card t2" src="media/heritage/tier-zhen.jpg" alt="珍赏卡背" loading="lazy" />
+            <img class="tier-card t3" src="media/heritage/tier-shen.jpg" alt="神品卡背" loading="lazy" />
+          </div>
+        </div>
+        <div class="heritage-scrim" aria-hidden="true"></div>
+
+        <div class="heritage-content">
+          <div>
+            <div class="card-head">
+              <span class="card-label">AIGC Visual · 02</span>
+              <span class="pill">清赏 / 珍赏 / 神品</span>
+            </div>
+            <h2>非遗映像</h2>
+            <p>将中国传统非遗工艺与现代视觉语言结合，构建一套风格统一、可复用的 AIGC 东方文化视觉系统。</p>
+            <div class="feature-chips">
+              <span>云锦</span>
+              <span>皮影</span>
+              <span>京剧</span>
+              <span>青花</span>
+              <span>苗银</span>
+              <span>唢呐</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a href="#contact" class="btn btn-ghost">浏览合集 →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 4: 工具与沉淀 (1列) + GitHub 实时交互热力图 (3列) (统一 240px 高) -->
+      <section class="card">
+        <div>
+          <div class="card-label" style="margin-bottom:4px;">Toolbox &amp; Notes</div>
+          <h2>工具与沉淀</h2>
+        </div>
+        <ul class="quick-list">
+          <li><a href="https://github.com/DavidLee2026" target="_blank" rel="noopener">图像矩阵工具 <span>/tools</span></a></li>
+        </ul>
+      </section>
+
+      <section class="card col-3" id="github">
+        <div class="gh-top">
+          <div>
+            <div class="card-label" style="margin-bottom: 2px;">Open Source &amp; Code</div>
+            <h2 id="ghCount" style="margin: 0; font-size: 1.08rem;">正在读取 GitHub…</h2>
+          </div>
+          <a class="gh-link" href="https://github.com/DavidLee2026" target="_blank" rel="noopener">@DavidLee2026 ↗</a>
+        </div>
+        <div class="gh-scroll">
+          <div class="gh-wrap">
+            <div class="gh-months" id="ghMonths" aria-hidden="true"></div>
+            <div class="gh-days" aria-hidden="true">
+              <span style="grid-row:2">Mon</span>
+              <span style="grid-row:4">Wed</span>
+              <span style="grid-row:6">Fri</span>
+            </div>
+            <div class="gh-grid" id="ghGrid" role="img" aria-label="过去一年 GitHub 提交热力图"></div>
+          </div>
+        </div>
+        <div class="gh-foot">
+          <span>鼠标悬停格子查看每日提交详情 · 实时拉取</span>
+          <div class="gh-legend">少<i></i><i></i><i></i><i></i><i></i>多</div>
+        </div>
+      </section>
+
+
+      <!-- Row 5 左侧：服务过的品牌（2 列） -->
+      <section class="card col-2" id="clients">
+        <div>
+          <div class="card-label" style="margin-bottom: 2px;">Commercial Background · 2012—2025</div>
+          <h2 style="margin-bottom: 2px;">服务过的品牌</h2>
+          <p>覆盖高奢腕表、潮玩消费、美妆个护与金融零售平台视觉体系。</p>
+        </div>
+        <div class="brand-grid">
+          <div class="brand-logo" title="Longines 浪琴">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <path d="M36 9l15 2 4 3 4-3 15-2-13 5-6 1-6-1z" opacity=".85"/>
+              <rect x="52" y="10" width="6" height="5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <text x="55" y="29" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="700" letter-spacing="2">LONGINES</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="Tissot 天梭">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <rect x="14" y="10" width="13" height="13" rx="1.5"/>
+              <path d="M19.5 13h2v2.5H24v2h-2.5V20h-2v-2.5H17v-2h2.5z" fill="#f5f5f7"/>
+              <text x="64" y="21" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="12.5" font-weight="800" letter-spacing="1.6">TISSOT</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="Mido 美度">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <text x="55" y="22" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="4">MIDO</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="Hamilton 汉米尔顿">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <path d="M55 5l5 3v4l-5 3-5-3V8z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+              <text x="55" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="10.2" font-weight="700" letter-spacing="1.8">HAMILTON</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="LEGO 乐高">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <rect x="27" y="6" width="56" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <text x="55" y="22" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="13.5" font-style="italic" font-weight="900" letter-spacing="1">LEGO</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="Sephora 丝芙兰">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <text x="55" y="21.5" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11.5" font-weight="600" letter-spacing="2.8">SEPHORA</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="Schwarzkopf 施华蔻">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <circle cx="55" cy="9" r="3.2"/>
+              <text x="55" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="700" letter-spacing=".5">Schwarzkopf</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="Max Factor 蜜丝佛陀">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <text x="55" y="16" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10.5" font-weight="800" letter-spacing="2">MAX</text>
+              <text x="55" y="27" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10.5" font-weight="800" letter-spacing="2">FACTOR</text>
+            </svg>
+          </div>
+          <div class="brand-logo" title="Swatch 斯沃琪">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <text x="45" y="21.5" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing=".4">swatch</text>
+              <rect x="78" y="11" width="11" height="11" rx="1.5"/>
+              <path d="M82.7 13.5h1.6v2.2h2.2v1.6h-2.2v2.2h-1.6v-2.2h-2.2v-1.6h2.2z" fill="#f5f5f7"/>
+            </svg>
+          </div>
+          <div class="brand-logo" title="招商银行掌上生活">
+            <svg viewBox="0 0 110 34" fill="currentColor">
+              <circle cx="20" cy="17" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="20" cy="17" r="2"/>
+              <text x="63" y="21" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="11.5" font-weight="700" letter-spacing="1">掌上生活</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="card col-2 accent-card" id="contact">
+        <div>
+          <div class="card-label" style="margin-bottom: 2px;">Get In Touch</div>
+          <h2>想聊聊视觉系统、AIGC 落地或独立产品？</h2>
+          <p>欢迎随时写信给我，也可以在下面的平台关注我的创作与开发日常。</p>
+          <div class="social-row">
+            <a class="social-chip" href="https://github.com/DavidLee2026" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a href="mailto:hello@davidlee-lab.com" class="btn">写信给我 →</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      © 2026 David Lee · Designed &amp; Built Solo in Shanghai
+    </footer>
   </div>
-  <button class="nav-burger" id="navBurger" aria-label="切换菜单" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
-</nav>
 
-<main>
-  <!-- ================= Hero ================= -->
-  <section class="hero" id="home">
-    <canvas id="nebula" aria-hidden="true"></canvas>
-    <div class="grid-lines" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <div class="hero-badge reveal"><span class="dot"></span>17 年视觉设计 × AI 工程 · SHANGHAI</div>
-      <h1 class="reveal" data-delay="80">
-        <span class="en">DAVID LEE</span>
-        <span class="zh">把审美写进代码，让设计驱动智能</span>
-      </h1>
-      <p class="hero-sub reveal" data-delay="160">
-        做了 17 年电商视觉设计，现在把审美带进 AI 工程。
-        从瑞士腕表的品牌系统，到非遗映像、绘心 Flow —— 我在探索设计与代码怎么真正走到一起。
-      </p>
-      <div class="hero-cta reveal" data-delay="240">
-        <a href="#products" class="btn btn-primary">探索能力 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a href="#cases" class="btn btn-ghost">查看项目</a>
-      </div>
-    </div>
-    <div class="hero-scroll reveal" data-delay="400" aria-hidden="true">
-      <div class="mouse"><i></i></div>
-      SCROLL
-    </div>
-  </section>
+  <div class="gh-tip" id="ghTip" role="status"></div>
 
-  <!-- ================= 产品 / 服务 ================= -->
-  <section class="sec" id="products">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow">01 · Capabilities</span>
-        <h2 class="sec-title">四种能力，支撑你的数字航程</h2>
-        <p class="sec-sub">我能做四件事：品牌视觉、AI 应用、AIGC 创作、效率工具。每一件，都从设计出发，靠代码落地。</p>
-      </div>
-      <div class="prod-grid">
-        <article class="prod-card glass reveal">
-          <div class="prod-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1"/></svg>
-          </div>
-          <h3>视觉系统 · Design</h3>
-          <p>电商视觉营销与品牌系统，斯沃琪集团六大瑞士腕表品牌 × 招商银行掌上生活，年支持销售额 1200 万。</p>
-          <div class="prod-tags"><span>电商视觉</span><span>品牌系统</span><span>腕表渠道</span></div>
-          <a class="prod-link" href="#contact">了解详情 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-        <article class="prod-card glass reveal" data-delay="80">
-          <div class="prod-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8v-13"/><path d="M4 12c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8"/></svg>
-          </div>
-          <h3>AI 工程 · Engineering</h3>
-          <p>非遗映像、绘心 Flow —— 多 Agent 编排、VLM 感知、SSE 流式交互，从设计到部署全流程独立完成。</p>
-          <div class="prod-tags"><span>多 Agent</span><span>VLM 感知</span><span>流式交互</span></div>
-          <a class="prod-link" href="#contact">了解详情 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-        <article class="prod-card glass reveal" data-delay="160">
-          <div class="prod-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2.3"/><circle cx="18.5" cy="6.5" r="2.3"/><circle cx="12" cy="17.5" r="2.3"/><path d="M7.2 8 10.6 15.6M16.8 8l-3.4 7.6M7.8 6.5h8.4"/></svg>
-          </div>
-          <h3>AIGC 创作 · Creativity</h3>
-          <p>MidJourney 艺术家风格 × 可灵 AI 视频化，小红书 470+ 粉丝的个人创作品牌，60+ 组作品。</p>
-          <div class="prod-tags"><span>MidJourney</span><span>可灵 AI</span><span>风格工程</span></div>
-          <a class="prod-link" href="#contact">了解详情 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-        <article class="prod-card glass reveal" data-delay="240">
-          <div class="prod-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <h3>效率工具 · Tooling</h3>
-          <p>影像矩阵、批量压缩、格式转换等系列开源 Python 工具，用工程化思维解决设计的重复劳动。</p>
-          <div class="prod-tags"><span>Python</span><span>开源</span><span>自动化</span></div>
-          <a class="prod-link" href="#contact">了解详情 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </article>
-      </div>
-    </div>
-  </section>
+  <script>
+    (function () {
+      /* 1. 上海实时时钟 */
+      var clock = document.getElementById('clock');
+      if (clock) {
+        var tick = function () {
+          clock.textContent = 'SH ' + new Date().toLocaleTimeString('zh-CN', {
+            timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false
+          });
+        };
+        tick();
+        setInterval(tick, 15000);
+      }
 
-  <!-- ================= 解决方案 / 案例 ================= -->
-  <section class="sec" id="cases">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow">02 · Projects</span>
-        <h2 class="sec-title">落地于真实世界的设计与 AI 项目</h2>
-        <p class="sec-sub">这些是我做过的项目——有商业的、有参赛的、也有纯兴趣的，每一个都完整落地。</p>
-      </div>
-      <div class="case-grid">
-        <article class="case-card glass reveal">
-          <div class="case-thumb">
-            <svg class="constellation" viewBox="0 0 300 190" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1">
-              <path d="M40 150 L90 40 L150 110 L220 30 L268 130"/><circle cx="40" cy="150" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="90" cy="40" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="150" cy="110" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="220" cy="30" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="268" cy="130" r="2.5" fill="rgba(255,255,255,.6)"/>
-            </svg>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-22 12 12)"/><circle cx="17.5" cy="5.5" r="1.6" fill="currentColor" stroke="none"/></svg>
-          </div>
-          <div class="case-body">
-            <div class="case-meta"><span class="case-tag">AI Project</span><span class="case-year">TRAE 大赛 · 2026</span></div>
-            <h3>非遗映像 · AI 非遗文化写真</h3>
-            <p>上传人物照片，AI 融合非遗元素（苗银、敦煌、青花）生成专属写真，多 Agent 编排。</p>
-          </div>
-        </article>
-        <article class="case-card glass reveal" data-delay="60">
-          <div class="case-thumb">
-            <svg class="constellation" viewBox="0 0 300 190" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1">
-              <path d="M60 40 C90 90 120 20 150 70 C180 120 210 60 240 120"/><circle cx="60" cy="40" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="150" cy="70" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="240" cy="120" r="2.5" fill="rgba(255,255,255,.6)"/>
-            </svg>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3c2 3.2-2 6.4 0 9.6s-2 6.4 0 9.6"/><path d="M16.5 3c-2 3.2 2 6.4 0 9.6s2 6.4 0 9.6"/><path d="M5 6.5h14M5 17.5h14"/></svg>
-          </div>
-          <div class="case-body">
-            <div class="case-meta"><span class="case-tag">AI Project</span><span class="case-year">GOAI 大赛 · 2026</span></div>
-            <h3>绘心 Flow · AI 陪伴式绘画</h3>
-            <p>纸笔 + 手机 + 多 Agent 的绘画应用，VLM 五维感知、5 层流式反馈，不评分不替画。</p>
-          </div>
-        </article>
-        <article class="case-card glass reveal" data-delay="120">
-          <div class="case-thumb">
-            <svg class="constellation" viewBox="0 0 300 190" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1">
-              <path d="M30 130 L110 50 L180 120 L270 40"/><circle cx="30" cy="130" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="110" cy="50" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="180" cy="120" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="270" cy="40" r="2.5" fill="rgba(255,255,255,.6)"/>
-            </svg>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3.4v5.2c0 4.9-3.4 8.3-8 9.9-4.6-1.6-8-5-8-9.9V5.9z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg>
-          </div>
-          <div class="case-body">
-            <div class="case-meta"><span class="case-tag">E-Commerce</span><span class="case-year">招商银行 · 2023</span></div>
-            <h3>618 瑞士腕表大促视觉系统</h3>
-            <p>掌上生活 App 大促主视觉，多品牌多层级权益展示，6 月销售 150 支腕表。</p>
-          </div>
-        </article>
-        <article class="case-card glass reveal" data-delay="180">
-          <div class="case-thumb">
-            <svg class="constellation" viewBox="0 0 300 190" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1">
-              <path d="M50 140 h200 M50 110 h200 M50 80 h200 M50 50 h200"/><circle cx="90" cy="110" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="200" cy="80" r="2.5" fill="rgba(255,255,255,.6)"/>
-            </svg>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18.5a4.5 4.5 0 0 1 .9-8.9 6 6 0 0 1 11.7 1.6A4.8 4.8 0 0 1 18 18.5z"/><path d="M9 22v-1.8M14.5 22v-2M12 22v-2.4"/></svg>
-          </div>
-          <div class="case-body">
-            <div class="case-meta"><span class="case-tag">E-Commerce</span><span class="case-year">浪琴 · 2025</span></div>
-            <h3>浪琴年度营销视觉系统</h3>
-            <p>六大瑞士腕表品牌主视觉负责人，工程化设计流程，全年销售 1200 万。</p>
-          </div>
-        </article>
-        <article class="case-card glass reveal" data-delay="240">
-          <div class="case-thumb">
-            <svg class="constellation" viewBox="0 0 300 190" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1">
-              <path d="M40 90 H260 M70 40 L110 150 M180 40 L150 150"/><circle cx="40" cy="90" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="260" cy="90" r="2.5" fill="rgba(255,255,255,.6)"/>
-            </svg>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 21.5h17z"/><path d="M12 2.5v19M7 9.5h10M5.2 15.5h13.6"/></svg>
-          </div>
-          <div class="case-body">
-            <div class="case-meta"><span class="case-tag">AIGC</span><span class="case-year">小红书 · 2024</span></div>
-            <h3>艺术家风格 IP 孵化</h3>
-            <p>MidJourney × 可灵 AI 的个人创作品牌，风格工程化，470+ 粉丝、60+ 组作品。</p>
-          </div>
-        </article>
-        <article class="case-card glass reveal" data-delay="300">
-          <div class="case-thumb">
-            <svg class="constellation" viewBox="0 0 300 190" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1">
-              <path d="M50 150 L120 60 L190 130 L260 40"/><circle cx="50" cy="150" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="120" cy="60" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="190" cy="130" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="260" cy="40" r="2.5" fill="rgba(255,255,255,.6)"/>
-            </svg>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/><path d="M12 9.5v5M9.5 12h5"/></svg>
-          </div>
-          <div class="case-body">
-            <div class="case-meta"><span class="case-tag">Certification</span><span class="case-year">上海 · 2025</span></div>
-            <h3>人工智能训练师 · 高级</h3>
-            <p>上海人工智能训练师 3 级（高级）认证，正迈向 2 级（专家），主攻 AI Agent 开发。</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 关于 / 团队 ================= -->
-  <section class="sec" id="about">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow">03 · About</span>
-        <h2 class="sec-title">把工作室建在设计与代码之间</h2>
-        <p class="sec-sub">一个从资深设计师走向 AI 工程师的人，用审美的方式写代码。</p>
-      </div>
-      <div class="about-grid">
-        <div class="about-text reveal">
-          <p><strong>David Lee（李维逸）</strong>，做了 17 年商业视觉设计和品牌架构，最近几年在认真转 AI——从 AIGC 创作，到写 Python、搭 Flask、做多 Agent 应用。我不觉得设计和代码是对立的两件事：会设计的人写产品，更知道它该有人味。</p>
-          <p>我的日常：给瑞士腕表品牌做视觉系统，业余做自己的 AI 项目（非遗映像、绘心 Flow），还在小红书经营一个 AIGC 创作 IP。三件事互相喂养——设计告诉我产品该长什么样，代码让想法真的跑起来。</p>
-          <blockquote class="about-quote">
-            「做大事和做小事的难易程度是一样的，所以要选择一个值得追求的宏伟目标。」
-            <footer>—— David Lee · AIGC 设计师 / AI 工程师</footer>
-          </blockquote>
-          <div class="value-chips">
-            <span>· Figma</span><span>· Python</span><span>· Flask</span><span>· Vue</span><span>· MidJourney</span><span>· 可灵 AI</span>
-          </div>
-        </div>
-        <div class="team-grid">
-          <article class="team-card glass reveal" data-delay="60">
-            <div class="avatar">D</div>
-            <h3>David Lee</h3>
-            <div class="role">AIGC 设计师</div>
-            <p>MidJourney 艺术家风格 × 可灵 AI，470+ 小红书粉丝的创作品牌。</p>
-          </article>
-          <article class="team-card glass reveal" data-delay="140">
-            <div class="avatar">L</div>
-            <h3>AI 训练师 · 高级</h3>
-            <div class="role">CERTIFIED 2025</div>
-            <p>上海人工智能训练师 3 级（高级）认证，主攻 AI Agent 开发。</p>
-          </article>
-          <article class="team-card glass reveal" data-delay="220">
-            <div class="avatar">E</div>
-            <h3>独立开发者</h3>
-            <div class="role">FULL-STACK</div>
-            <p>非遗映像、绘心 Flow 从设计到部署全流程独立完成。</p>
-          </article>
-          <article class="team-card glass reveal" data-delay="300">
-            <div class="avatar">E</div>
-            <h3>电商视觉专家</h3>
-            <div class="role">SWATCH × CMB</div>
-            <p>六大瑞士腕表品牌 × 招商银行掌上生活，年销售额 1200 万。</p>
-          </article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 数据 / 里程碑 ================= -->
-  <section class="sec" id="milestones">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow">04 · Milestones</span>
-        <h2 class="sec-title">以数据丈量轨迹</h2>
-        <p class="sec-sub">下面这些数字，是我这些年做事的痕迹。</p>
-      </div>
-      <div class="mile-grid">
-        <div class="stat-grid reveal">
-          <div class="stat">
-            <div class="stat-num"><span data-count="17" data-suffix="+">0</span></div>
-            <div class="stat-label">年设计经验</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num"><span data-count="1200" data-suffix="万">0</span></div>
-            <div class="stat-label">腕表年销售额</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num"><span data-count="60" data-suffix="+">0</span></div>
-            <div class="stat-label">AIGC 作品</div>
-          </div>
-          <div class="stat">
-            <div class="stat-num"><span data-count="10" data-suffix="+">0</span></div>
-            <div class="stat-label">开源工具</div>
-          </div>
-        </div>
-        <div class="timeline reveal" data-delay="120">
-          <div class="tl-item">
-            <div class="tl-year">2012</div>
-            <h4>易传媒广告 · 广告设计师</h4>
-            <p>服务东风日产、固特异、丝芙兰等头部品牌，打下视觉传达与动态创意功底。</p>
-          </div>
-          <div class="tl-item">
-            <div class="tl-year">2016</div>
-            <h4>丽人丽妆 · 电商设计师</h4>
-            <p>主导蜜丝佛陀、施华蔻等国际美妆品牌旗舰店主视觉，完成广告到电商转型。</p>
-          </div>
-          <div class="tl-item">
-            <div class="tl-year">2018</div>
-            <h4>凯诘电商 · 主设计师</h4>
-            <p>乐高双 11 主设计，管理 3 名助手，负责天猫/京东双终端视觉营销。</p>
-          </div>
-          <div class="tl-item">
-            <div class="tl-year">2019</div>
-            <h4>聚鱼网络 · 资深电商设计师</h4>
-            <p>斯沃琪集团六大瑞士腕表品牌 × 招商银行掌上生活，年销售额 1200 万。</p>
-          </div>
-          <div class="tl-item">
-            <div class="tl-year">2025</div>
-            <h4>AI 训练师 · 高级认证</h4>
-            <p>通过上海人工智能训练师 3 级认证，正迈向 2 级（专家），主攻 AI Agent。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 联系 ================= -->
-  <section class="sec" id="contact">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <span class="eyebrow">05 · Contact</span>
-        <h2 class="sec-title">和我聊聊</h2>
-        <p class="sec-sub">项目合作、设计交流，或者你也想从设计转 AI——欢迎直接找我。</p>
-      </div>
-      <div class="contact-grid">
-        <div class="contact-info reveal">
-          <h3>让下一次合作，<br><span class="hl">从一次对话开始</span></h3>
-          <p>我会在 24 小时内回复。如果你有项目想法，或想聊聊设计与 AI，欢迎直接联系我。</p>
-          <div class="contact-list">
-            <div class="contact-item">
-              <span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
-              <div><b>EMAIL</b><span>davidlee_2026@sina.com</span></div>
-            </div>
-            <div class="contact-item">
-              <span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
-              <div><b>HQ</b><span>上海 · 中国</span></div>
-            </div>
-            <div class="contact-item">
-              <span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
-              <div><b>GITHUB</b><span>github.com/LeeRobert0209</span></div>
-            </div>
-          </div>
-        </div>
-        <form class="form-card glass reveal" data-delay="120" id="contactForm" novalidate>
-          <h3>发我消息</h3>
-          <p class="form-sub">留下你的联系方式，我来找你。</p>
-          <div class="field">
-            <label for="fName">你的姓名</label>
-            <input id="fName" name="name" type="text" placeholder="例如：David" required>
-          </div>
-          <div class="field">
-            <label for="fMail">邮箱地址</label>
-            <input id="fMail" name="email" type="email" placeholder="you@example.com" required>
-          </div>
-          <div class="field">
-            <label for="fMsg">想聊点什么</label>
-            <textarea id="fMsg" name="message" rows="4" placeholder="项目合作、设计交流，或者…… AI 点子？" required></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">发送消息 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
-          <div class="form-ok" id="formOk" role="status">✓ 消息已发出！我会尽快回复。</div>
-        </form>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- ================= 页脚 ================= -->
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <a class="brand" href="#home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-24 12 12)"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/></svg>
-          </span>
-          DAVID<small>LEE · AIGC × AI</small>
-        </a>
-        <p>把审美写进代码，让设计驱动智能。17 年视觉设计 × AI 工程。</p>
-        <div class="socials">
-          <a href="https://github.com/LeeRobert0209" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
-          <a href="https://www.xiaohongshu.com/user/profile/5656a9ba82718c748014d183" aria-label="小红书"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-          <a href="mailto:davidlee_2026@sina.com" aria-label="邮件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>
-        </div>
-      </div>
-      <div>
-        <h4>站点导航</h4>
-        <ul>
-          <li><a href="#products">服务能力</a></li>
-          <li><a href="#cases">精选项目</a></li>
-          <li><a href="#about">关于我</a></li>
-          <li><a href="#milestones">数据轨迹</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>联系方式</h4>
-        <ul>
-          <li><a href="mailto:davidlee_2026@sina.com">davidlee_2026@sina.com</a></li>
-          <li><a href="https://github.com/LeeRobert0209">GitHub · LeeRobert0209</a></li>
-          <li><a href="#contact">上海 · 中国</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>外链</h4>
-        <ul>
-          <li><a href="https://www.xiaohongshu.com/user/profile/5656a9ba82718c748014d183">小红书 · 艺术家 IP</a></li>
-          <li><a href="https://github.com/LeeRobert0209">GitHub · 开源工具</a></li>
-          <li><a href="mailto:davidlee_2026@sina.com">邮箱联系我</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="year">2025</span> DAVID LEE · 上海 · 中国</span>
-      <span>Made with <span class="heart">♥</span> for design & code</span>
-    </div>
-  </div>
-</footer>
-
-<script>
-(function(){
-  "use strict";
-  var $  = function(s, c){ return (c || document).querySelector(s); };
-  var $$ = function(s, c){ return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var finePointer  = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
-
-  /* ---------------- 导航：滚动加玻璃底 ---------------- */
-  var nav = $("#nav");
-  function onNavScroll(){
-    nav.classList.toggle("scrolled", window.scrollY > 40);
-  }
-  window.addEventListener("scroll", onNavScroll, {passive:true});
-  onNavScroll();
-
-  /* ---------------- 移动端菜单 ---------------- */
-  var burger = $("#navBurger"), navLinks = $("#navLinks");
-  burger.addEventListener("click", function(){
-    var open = navLinks.classList.toggle("open");
-    burger.classList.toggle("open", open);
-    burger.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  $$("#navLinks a").forEach(function(a){
-    a.addEventListener("click", function(){
-      navLinks.classList.remove("open");
-      burger.classList.remove("open");
-      burger.setAttribute("aria-expanded", "false");
-    });
-  });
-
-  /* ---------------- 导航当前区块高亮 ---------------- */
-  var sections = $$("main section[id]");
-  var navAnchors = $$("#navLinks a");
-  var spy = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(en.isIntersecting){
-        navAnchors.forEach(function(a){
-          a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id);
+      /* 2. Gameso 全幅 3D 像素背景轻量视差 */
+      var gamesoCard = document.getElementById('products');
+      var gamesoScene = document.getElementById('gamesoScene');
+      if (gamesoCard && gamesoScene) {
+        gamesoCard.addEventListener('mousemove', function (e) {
+          var r = gamesoCard.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          var rx = (8 - y * 8).toFixed(1);
+          var ry = (-8 + x * 10).toFixed(1);
+          gamesoScene.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+        });
+        gamesoCard.addEventListener('mouseleave', function () {
+          gamesoScene.style.transform = 'rotateX(8deg) rotateY(-8deg)';
         });
       }
-    });
-  }, { rootMargin: "-42% 0px -52% 0px", threshold: 0 });
-  sections.forEach(function(s){ spy.observe(s); });
 
-  /* ---------------- 滚动渐入浮现 ---------------- */
-  var revealEls = $$(".reveal");
-  revealEls.forEach(function(el){
-    var d = el.getAttribute("data-delay");
-    if(d) el.style.transitionDelay = d + "ms";
-  });
-  var revealIO = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(en.isIntersecting){
-        en.target.classList.add("in-view");
-        revealIO.unobserve(en.target);
+      /* 3. GitHub 实时提交热力图（带鼠标悬浮交互提示） */
+      var grid = document.getElementById('ghGrid');
+      var monthsEl = document.getElementById('ghMonths');
+      var countEl = document.getElementById('ghCount');
+      var tip = document.getElementById('ghTip');
+      if (!grid || !countEl) return;
+
+      var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      grid.style.gridTemplateColumns = 'repeat(53, minmax(0, 1fr))';
+      grid.innerHTML = new Array(371).fill('<div class="gh-cell"></div>').join('');
+
+      function fmtDate(s) {
+        return parseInt(s.slice(5, 7), 10) + '月' + parseInt(s.slice(8, 10), 10) + '日';
       }
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-  revealEls.forEach(function(el){ revealIO.observe(el); });
 
-  /* ---------------- 滚动视差（光团 + 星尘） ---------------- */
-  var orbs = $$("[data-parallax]");
-  var ticking = false;
-  function parallax(){
-    var y = window.scrollY;
-    if(y < 1){ ticking = false; return; }
-    orbs.forEach(function(o){
-      var f = parseFloat(o.getAttribute("data-parallax")) || 0;
-      o.style.transform = "translate3d(0," + (y * f) + "px,0)";
-    });
-    ticking = false;
-  }
-  window.addEventListener("scroll", function(){
-    if(!ticking){
-      window.requestAnimationFrame(parallax);
-      ticking = true;
-    }
-  }, {passive:true});
+      fetch('https://github-contributions-api.jogruber.de/v4/DavidLee2026?y=last', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) {
+          countEl.textContent = '近一年 ' + data.total.lastYear + ' 次代码提交';
+          var days = data.contributions;
+          var cells = [];
+          var pad = new Date(days[0].date + 'T00:00:00').getDay();
+          for (var i = 0; i < pad; i++) cells.push(null);
+          for (var j = 0; j < days.length; j++) cells.push(days[j]);
+          while (cells.length % 7) cells.push(null);
 
-  /* ---------------- Hero 粒子星云（跟随鼠标） ---------------- */
-  var canvas = $("#nebula");
-  var ctx = canvas.getContext("2d");
-  var W = 0, H = 0, DPR = 1, particles = [];
-  var mouse = { x: -9999, y: -9999 };
-  var COLORS = ["34,211,238", "167,139,250", "244,114,182"]; /* 青/紫/粉 */
+          var weeks = cells.length / 7;
+          grid.style.gridTemplateColumns = 'repeat(' + weeks + ', minmax(0, 1fr))';
+          monthsEl.style.gridTemplateColumns = 'repeat(' + weeks + ', minmax(0, 1fr))';
 
-  function spawn(){
-    return {
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: (Math.random() - .5) * .38,
-      vy: (Math.random() - .5) * .38,
-      r: Math.random() * 1.9 + .7,
-      c: COLORS[(Math.random() * COLORS.length) | 0],
-      a: Math.random() * .55 + .25,
-      tw: Math.random() * .018 + .004,
-      ph: Math.random() * Math.PI * 2
-    };
-  }
-  function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = W * DPR; canvas.height = H * DPR;
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var n = Math.max(40, Math.min(170, Math.round(W * H / 8200)));
-    particles = [];
-    for(var i = 0; i < n; i++) particles.push(spawn());
-  }
-  window.addEventListener("resize", resize);
-  resize();
+          var html = '', mHtml = '', seen = {}, lastLabel = -9;
+          for (var w = 0; w < weeks; w++) {
+            for (var r = 0; r < 7; r++) {
+              var d = cells[w * 7 + r];
+              if (!d) {
+                html += '<div class="gh-cell blank"></div>';
+              } else {
+                var text = fmtDate(d.date) + ' · ' + (d.count === 0 ? '无提交' : d.count + ' 次提交');
+                html += '<div class="gh-cell l' + d.level + '" data-tip="' + text + '"></div>';
+              }
+            }
+            var head = cells[w * 7];
+            if (head) {
+              var key = head.date.slice(0, 7);
+              /* 一格只有 11px 宽，三字母标签会压到前一个，间距不足 3 列就不画 */
+              if (!seen[key]) {
+                seen[key] = 1;
+                if (w - lastLabel >= 3) {
+                  lastLabel = w;
+                  mHtml += '<span style="grid-column:' + (w + 1) + '">' + MONTHS[parseInt(key.slice(5, 7), 10) - 1] + '</span>';
+                }
+              }
+            }
+          }
+          grid.innerHTML = html;
+          monthsEl.innerHTML = mHtml;
+        })
+        .catch(function () {
+          countEl.textContent = '暂时无法读取 GitHub，点击右侧链接查看';
+        });
 
-  canvas.addEventListener("pointermove", function(e){
-    var rect = canvas.getBoundingClientRect();
-    mouse.x = e.clientX - rect.left;
-    mouse.y = e.clientY - rect.top;
-  });
-  canvas.addEventListener("pointerleave", function(){
-    mouse.x = -9999; mouse.y = -9999;
-  });
-
-  var LINK_DIST = 115, MOUSE_R = 130;
-  function draw(t){
-    ctx.clearRect(0, 0, W, H);
-    /* 鼠标处的柔和辉光 */
-    if(mouse.x > -1000){
-      var g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, MOUSE_R * 1.4);
-      g.addColorStop(0, "rgba(167,139,250,.14)");
-      g.addColorStop(.5, "rgba(34,211,238,.05)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(mouse.x - MOUSE_R * 1.5, mouse.y - MOUSE_R * 1.5, MOUSE_R * 3, MOUSE_R * 3);
-    }
-    var i, j, p, q;
-    for(i = 0; i < particles.length; i++){
-      p = particles[i];
-      p.x += p.vx; p.y += p.vy;
-      /* 鼠标吸引/推离 */
-      var dx = p.x - mouse.x, dy = p.y - mouse.y;
-      var d2 = dx * dx + dy * dy;
-      if(d2 < MOUSE_R * MOUSE_R && d2 > 0.01){
-        var d = Math.sqrt(d2), f = (MOUSE_R - d) / MOUSE_R * .35;
-        p.vx += (dx / d) * f * .25;
-        p.vy += (dy / d) * f * .25;
-      }
-      /* 速度上限 + 边界回弹 */
-      var sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-      if(sp > 1.1){ p.vx = p.vx / sp * 1.1; p.vy = p.vy / sp * 1.1; }
-      if(p.x < 0 || p.x > W) p.vx *= -1;
-      if(p.y < 0 || p.y > H) p.vy *= -1;
-      p.x = Math.max(0, Math.min(W, p.x));
-      p.y = Math.max(0, Math.min(H, p.y));
-      /* 绘制粒子（双层：核心+光晕） */
-      var alpha = p.a * (0.6 + 0.4 * Math.sin(t * p.tw + p.ph));
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(" + p.c + "," + (alpha * .16) + ")";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(" + p.c + "," + alpha + ")";
-      ctx.fill();
-    }
-    /* 邻近粒子连线 */
-    ctx.lineWidth = .6;
-    for(i = 0; i < particles.length; i++){
-      p = particles[i];
-      for(j = i + 1; j < particles.length; j++){
-        q = particles[j];
-        dx = p.x - q.x; dy = p.y - q.y;
-        var dd = dx * dx + dy * dy;
-        if(dd < LINK_DIST * LINK_DIST){
-          ctx.strokeStyle = "rgba(150,170,255," + ((1 - Math.sqrt(dd) / LINK_DIST) * .16) + ")";
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.stroke();
-        }
-      }
-    }
-  }
-  var heroVisible = true;
-  var heroIO = new IntersectionObserver(function(entries){
-    heroVisible = entries[0].isIntersecting;
-  }, { threshold: 0 });
-  heroIO.observe(canvas);
-
-  var rafId = null;
-  function loop(t){
-    if(heroVisible && !reduceMotion) draw(t);
-    rafId = window.requestAnimationFrame(loop);
-  }
-  if(reduceMotion){
-    draw(0); /* 静态一帧 */
-  } else {
-    rafId = window.requestAnimationFrame(loop);
-  }
-  /* 页面卸载时清理 */
-  window.addEventListener("pagehide", function(){
-    if(rafId) window.cancelAnimationFrame(rafId);
-  });
-
-  /* ---------------- 数字滚动（里程碑） ---------------- */
-  var counters = $$("[data-count]");
-  var statIO = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(!en.isIntersecting) return;
-      var el = en.target, target = parseFloat(el.getAttribute("data-count"));
-      var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
-      var suffix = el.getAttribute("data-suffix") || "";
-      var start = null, dur = 1600;
-      function step(ts){
-        if(!start) start = ts;
-        var k = Math.min(1, (ts - start) / dur);
-        var eased = 1 - Math.pow(1 - k, 3); /* easeOutCubic */
-        el.textContent = (target * eased).toFixed(dec) + suffix;
-        if(k < 1) window.requestAnimationFrame(step);
-      }
-      window.requestAnimationFrame(step);
-      statIO.unobserve(el);
-    });
-  }, { threshold: 0.4 });
-  counters.forEach(function(c){ statIO.observe(c); });
-
-  /* ---------------- 产品卡片微倾斜 ---------------- */
-  if(finePointer && !reduceMotion){
-    $$(".prod-card").forEach(function(card){
-      card.addEventListener("pointermove", function(e){
-        var r = card.getBoundingClientRect();
-        var rx = (e.clientX - r.left) / r.width - .5;
-        var ry = (e.clientY - r.top) / r.height - .5;
-        card.style.transform = "translateY(-6px) perspective(700px) rotateX(" + (-ry * 5) + "deg) rotateY(" + (rx * 5) + "deg)";
+      grid.addEventListener('mouseover', function (e) {
+        var cell = e.target.closest ? e.target.closest('[data-tip]') : null;
+        if (!cell || !tip) return;
+        tip.textContent = cell.getAttribute('data-tip');
+        var rect = cell.getBoundingClientRect();
+        tip.style.left = (rect.left + rect.width / 2) + 'px';
+        tip.style.top = rect.top + 'px';
+        tip.classList.add('on');
       });
-      card.addEventListener("pointerleave", function(){
-        card.style.transform = "";
+      grid.addEventListener('mouseout', function () {
+        if (tip) tip.classList.remove('on');
       });
-    });
-  }
-
-  /* ---------------- 联系表单 ---------------- */
-  var form = $("#contactForm"), ok = $("#formOk");
-  form.addEventListener("submit", function(e){
-    e.preventDefault();
-    var name = form.name.value.trim(), mail = form.email.value.trim(), msg = form.message.value.trim();
-    if(!name || !mail || !msg){
-      alert("请填写完整的姓名、邮箱与留言（这是一次前端演示，不会真的发送）。");
-      return;
-    }
-    ok.classList.add("show");
-    form.reset();
-    setTimeout(function(){ ok.classList.remove("show"); }, 6000);
-  });
-
-  /* ---------------- 页脚年份 ---------------- */
-  $("#year").textContent = new Date().getFullYear();
-})();
-</script>
+    })();
+  </script>
 </body>
 </html>
