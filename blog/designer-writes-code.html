@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>设计师开始写代码之后，我的一些感受 · David Lee</title>
+  <meta name="description" content="David Lee 的写作与思考：产品、设计与开发。" />
+  <style>
+  :root{
+    --bg:#f5f5f7; --card:#ffffff; --text:#1d1d1f; --muted:#6e6e73; --faint:#86868b;
+    --accent:#0071e3; --border:rgba(0,0,0,.06); --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;padding:20px 20px 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1120px;margin:0 auto}
+
+  header{height:80px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 6px;gap:16px;margin-bottom:6px}
+  .logo{font-weight:700;font-size:1.5rem;letter-spacing:-.02em;justify-self:start}
+  nav{display:flex;justify-content:center;gap:24px;align-items:center}
+  nav a{color:var(--muted);font-size:1rem;transition:color .2s}
+  nav a:hover{color:var(--text)}
+  nav a[aria-current]{color:var(--text);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
+  .clock{
+    justify-self:end;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:var(--muted);
+    background:#fff;border:1px solid var(--border);padding:5px 12px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap
+  }
+  .clock i{width:6px;height:6px;border-radius:50%;background:#22c55e;display:block}
+
+  /* ── 列表页（参照 marclou.com/newsletter：无卡片底、图 + 元信息 + 标题 + 摘要） ── */
+  .page-head{padding:26px 6px 30px}
+  .page-head h1{font-size:clamp(1.7rem,3vw,2.1rem);letter-spacing:-.03em;line-height:1.2}
+  .page-head p{color:var(--muted);font-size:.95rem;margin-top:8px}
+
+  .post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+
+  .post-card{display:flex;flex-direction:column}
+  .cover{
+    position:relative;aspect-ratio:1.9/1;border-radius:18px;overflow:hidden;
+    display:flex;align-items:flex-end;padding:12px 14px;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;
+  }
+  .post-card:hover .cover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.12)}
+  .cover::after{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 82% 12%,rgba(255,255,255,.28),transparent 58%);
+  }
+  .cover .cat{
+    position:relative;z-index:1;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+    color:rgba(255,255,255,.92);font-weight:600;
+  }
+  .c-design{background:linear-gradient(135deg,#5b7cfa 0%,#8f6bff 100%)}
+  .c-building{background:linear-gradient(135deg,#0ea5e9 0%,#22c55e 100%)}
+  .c-product{background:linear-gradient(135deg,#f59e0b 0%,#ef4444 100%)}
+  .c-note{background:linear-gradient(135deg,#64748b 0%,#334155 100%)}
+
+  .meta{
+    display:flex;align-items:center;gap:14px;margin:14px 0 9px;
+    font-size:.8rem;color:var(--faint);
+  }
+  .meta i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+  .meta svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  .post-title{
+    font-size:1.08rem;font-weight:600;line-height:1.4;letter-spacing:-.015em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:color .2s;
+  }
+  .post-card:hover .post-title{color:var(--accent)}
+  .desc{
+    margin-top:9px;font-size:.93rem;line-height:1.62;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    text-wrap:pretty;
+  }
+
+  /* ── 文章页 ── */
+  .article{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:44px 0;box-shadow:0 4px 18px rgba(0,0,0,.028)}
+  .article-inner{max-width:720px;margin:0 auto;padding:0 32px}
+  .article .kicker{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .article h1{font-size:clamp(1.6rem,3vw,2.05rem);line-height:1.25;letter-spacing:-.03em;margin:10px 0 12px}
+  .article .lead{color:var(--muted);font-size:1rem;line-height:1.65}
+  .article .meta{margin:18px 0 26px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+  .article p{font-size:1.02rem;line-height:1.95;margin:0 0 20px;color:#2b2b2f}
+  .article h2{font-size:1.22rem;margin:34px 0 14px;letter-spacing:-.01em}
+  .article h3{font-size:1.06rem;margin:26px 0 12px}
+  .article ul,.article ol{margin:0 0 20px 22px}
+  .article li{font-size:1.02rem;line-height:1.9;margin-bottom:6px;color:#2b2b2f}
+  .article blockquote{border-left:3px solid #d8d8dd;padding:2px 0 2px 18px;margin:0 0 20px;color:var(--muted)}
+  .article img{max-width:100%;border-radius:14px;display:block;margin:24px 0}
+  .article hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+  .article code{background:#f2f2f5;padding:2px 6px;border-radius:6px;font-size:.9em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .article pre{background:#1d1d1f;color:#f5f5f7;padding:16px 18px;border-radius:14px;overflow:auto;margin:0 0 22px}
+  .article pre code{background:none;color:inherit;padding:0;font-size:.86rem;line-height:1.7}
+
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.86rem;margin:22px 6px 0}
+  .back:hover{color:var(--text)}
+
+  footer{
+    height:80px;display:flex;align-items:center;justify-content:center;color:var(--faint);
+    font-size:.9rem;margin-top:56px;border-top:1px solid var(--border);padding-top:8px;
+  }
+
+  @media (max-width:960px){
+    .post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .article-inner{padding:0 22px}
+  }
+  @media (max-width:620px){
+    header{height:auto;padding:12px 0;flex-wrap:wrap}
+    nav{display:none}
+    .post-grid{grid-template-columns:1fr}
+    .article{padding:28px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="logo" href="../index.html">David Lee</a>
+      <nav>
+        <a href="../index.html#products">独立产品</a>
+        <a href="../index.html#aigc">AIGC 作品</a>
+        <a href="index.html" aria-current="page">博客</a>
+        <a href="../index.html#contact">联系</a>
+      </nav>
+      <div class="clock"><i></i><span id="clock">SH --:--</span></div>
+    </header>
+
+    <article class="article">
+      <div class="article-inner">
+        <div class="kicker">DESIGN</div>
+        <h1>设计师开始写代码之后，我的一些感受</h1>
+        <p class="lead">从过去依赖设计工具，到现在尝试自己完成产品的整个开发流程</p>
+        <div class="meta"><span>2026.11.15</span><span>·</span><span>设计 / 开发</span></div>
+<p>做了很多年设计，最近一年才开始自己写代码。原以为难点在语法，实际上难点在习惯。</p>
+<h2>设计稿里没有状态</h2>
+<p>设计工具里画一个按钮，画的是它最正常的样子。但代码里一个按钮至少有四种状态：默认、悬停、按下、禁用，再加上键盘焦点。</p>
+<p>以前我把这些交给自己想象，或者干脆不画。现在写的时候必须一个个填上，填的过程才发现有些状态我在设计里根本没想过。</p>
+<pre><code class="lang-css">.btn {
+  height: 40px;
+  border-radius: 999px;
+  transition: opacity 140ms ease;
+}
+.btn:hover { opacity: .86; }
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}</code></pre>
+<h2>间距从感觉变成数字</h2>
+<p>做设计时，间距靠眼睛调到舒服为止。写代码之后，间距必须写成具体的值，而且最好从变量里取。</p>
+<p>这就逼出一件事：<strong>先把尺度定下来。</strong></p>
+<pre><code class="lang-css">:root {
+  --side: 150px;
+  --rail: 335px;
+  --gap: 80px;
+}</code></pre>
+<p>后来我给自己定了一条规矩：页面里不出现硬编码的颜色，间距也成倍走。改版的时候只改变量，全站一起动。</p>
+<h2>也有坏处</h2>
+<p>自己写代码以后，很容易用「实现方便」做决定。</p>
+<p>比如某个 hover 效果写起来麻烦，就想算了。某个布局在窄屏下要重新排，就想着先按桌面做。</p>
+<p>这时候要回到设计判断上：这个效果是不是真的有用，这个断点是不是真的会被用到。<strong>能用不是标准，该不该用才是。</strong></p>
+<h2>最后</h2>
+<p>设计和开发在我这里没有变成两件事，它们只是同一件事的前后两段：先想清楚要什么，再想办法让它跑起来。</p>
+<p>区别是，现在我想的东西，当天就能上线。</p>
+      </div>
+    </article>
+    <a class="back" href="index.html">← 返回列表</a>
+
+
+    <footer>© 2026 David Lee · Designed &amp; Built Solo in Shanghai</footer>
+  </div>
+
+  <script>
+    (function(){
+      var el=document.getElementById('clock');
+      if(!el) return;
+      var tick=function(){
+        el.textContent='SH '+new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false});
+      };
+      tick(); setInterval(tick,15000);
+    })();
+  </script>
+</body>
+</html>

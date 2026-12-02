@@ -38,13 +38,15 @@
     /* ── 顶栏（80px） ── */
     header {
       height: var(--unit);
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
       margin-bottom: 6px;
       padding: 0 6px;
       gap: 16px;
     }
+    header .logo { justify-self: start; }
+    header nav { justify-self: center; }
     .logo {
       font-weight: 700;
       font-size: 1.5rem;
@@ -53,7 +55,7 @@
       align-items: center;
       gap: 10px;
     }
-    nav { display: flex; gap: 24px; align-items: center; }
+    nav { display: flex; justify-content: center; gap: 24px; align-items: center; }
     nav a {
       color: var(--muted);
       font-size: 1rem;
@@ -61,6 +63,7 @@
     }
     nav a:hover { color: var(--text); }
     .header-clock {
+      justify-self: end;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.82rem;
       color: var(--muted);
@@ -874,7 +877,41 @@
 
 
       <!-- 绘心 Flow（已与非遗映像互换到第 3 行右侧） -->
-      <!-- Row 2 右侧：星澈 Star（2 列） -->
+      <!-- Row 2 右侧：非遗映像（2 列，深色，稀有度卡背扇形） -->
+      <section class="card col-2 heritage-card" id="heritage">
+        <div class="heritage-bg" aria-hidden="true">
+          <div class="heritage-fan">
+            <img class="tier-card t1" src="media/heritage/tier-qing.jpg" alt="清赏卡背" loading="lazy" />
+            <img class="tier-card t2" src="media/heritage/tier-zhen.jpg" alt="珍赏卡背" loading="lazy" />
+            <img class="tier-card t3" src="media/heritage/tier-shen.jpg" alt="神品卡背" loading="lazy" />
+          </div>
+        </div>
+        <div class="heritage-scrim" aria-hidden="true"></div>
+
+        <div class="heritage-content">
+          <div>
+            <div class="card-head">
+              <span class="card-label">AIGC Visual · 02</span>
+              <span class="pill">清赏 / 珍赏 / 神品</span>
+            </div>
+            <h2>非遗映像</h2>
+            <p>将中国传统非遗工艺与现代视觉语言结合，构建一套风格统一、可复用的 AIGC 东方文化视觉系统。</p>
+            <div class="feature-chips">
+              <span>云锦</span>
+              <span>皮影</span>
+              <span>京剧</span>
+              <span>青花</span>
+              <span>苗银</span>
+              <span>唢呐</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a href="#contact" class="btn btn-ghost">浏览合集 →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 3 左侧：星澈 Star（2 列） -->
       <section class="card col-2 ip-card" id="aigc">
         <div class="ip-content">
           <div>
@@ -916,7 +953,7 @@
         </div>
       </section>
 
-      <!-- Row 3 左侧：绘心 Flow（2 列，右侧产品界面） -->
+      <!-- Row 3 右侧：绘心 Flow（2 列，Agent 编排示意） -->
       <section class="card col-2 flow-card">
         <div class="flow-content">
           <div>
@@ -943,39 +980,6 @@
         </div>
       </section>
 
-      <!-- Row 3 右侧：非遗映像（2 列，深色，稀有度卡背扇形） -->
-      <section class="card col-2 heritage-card" id="heritage">
-        <div class="heritage-bg" aria-hidden="true">
-          <div class="heritage-fan">
-            <img class="tier-card t1" src="media/heritage/tier-qing.jpg" alt="清赏卡背" loading="lazy" />
-            <img class="tier-card t2" src="media/heritage/tier-zhen.jpg" alt="珍赏卡背" loading="lazy" />
-            <img class="tier-card t3" src="media/heritage/tier-shen.jpg" alt="神品卡背" loading="lazy" />
-          </div>
-        </div>
-        <div class="heritage-scrim" aria-hidden="true"></div>
-
-        <div class="heritage-content">
-          <div>
-            <div class="card-head">
-              <span class="card-label">AIGC Visual · 02</span>
-              <span class="pill">清赏 / 珍赏 / 神品</span>
-            </div>
-            <h2>非遗映像</h2>
-            <p>将中国传统非遗工艺与现代视觉语言结合，构建一套风格统一、可复用的 AIGC 东方文化视觉系统。</p>
-            <div class="feature-chips">
-              <span>云锦</span>
-              <span>皮影</span>
-              <span>京剧</span>
-              <span>青花</span>
-              <span>苗银</span>
-              <span>唢呐</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <a href="#contact" class="btn btn-ghost">浏览合集 →</a>
-          </div>
-        </div>
-      </section>
 
       <!-- Row 4: 工具与沉淀 (1列) + GitHub 实时交互热力图 (3列) (统一 240px 高) -->
       <section class="card">
