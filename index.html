@@ -26,59 +26,56 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, #eceef2 0%, #f5f6f8 38%, #fbfbfc 72%, #ffffff 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       padding: 20px 20px 64px;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* 背景淡网格，向下逐渐淡出 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+      background-size: 30px 30px;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.55) 50%, rgba(0,0,0,.15) 100%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.55) 50%, rgba(0,0,0,.15) 100%);
+    }
+    .container { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
 
     /* ── 顶栏（80px） ── */
     header {
       height: var(--unit);
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
       padding: 0 6px;
       gap: 16px;
     }
-    header .logo { justify-self: start; }
-    header nav { justify-self: center; }
     .logo {
       font-weight: 700;
-      font-size: 1.5rem;
+      font-size: 1.75rem;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    nav { display: flex; justify-content: center; gap: 24px; align-items: center; }
+    nav { display: flex; gap: 30px; align-items: center; }
     nav a {
       color: var(--muted);
-      font-size: 1rem;
+      font-size: 1.125rem;
       transition: color 0.2s;
     }
     nav a:hover { color: var(--text); }
-    .header-clock {
-      justify-self: end;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
-      color: var(--muted);
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 5px 12px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    .header-clock i {
-      width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: block;
-    }
 
     /* ── Bento 主网格：严格等高 240px，端正利落 ── */
     .bento {
@@ -204,9 +201,10 @@
       font-size: 0.9rem;
       font-weight: 500;
       width: fit-content;
-      transition: opacity 0.2s;
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
     }
-    .btn:hover { opacity: 0.85; }
+    .btn:hover { opacity: 0.92; transform: scale(1.045); }
+    .btn:active { transform: scale(0.99); }
     .btn-ghost { background: rgba(0, 0, 0, 0.055); color: var(--text); }
 
     .feature-chips {
@@ -700,6 +698,58 @@
       border-color: var(--text);
     }
 
+    /* 回到顶部 */
+    .to-top {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .to-top.on { opacity: 1; transform: none; pointer-events: auto; }
+    .to-top__label { font-size: 0.86rem; color: var(--muted); transition: color 0.2s ease; }
+    .to-top__circle {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      color: var(--text);
+      transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .to-top__circle::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      transition: border-color 0.25s ease, inset 0.25s ease;
+    }
+    .to-top:hover .to-top__circle {
+      background: var(--accent);
+      color: #ffffff;
+      transform: scale(1.08);
+      box-shadow: 0 10px 24px rgba(0, 113, 227, 0.26);
+    }
+    .to-top:hover .to-top__circle::after { border-color: rgba(0, 113, 227, 0.35); inset: -7px; }
+    .to-top:hover .to-top__label { color: var(--text); }
+
     footer {
       height: var(--unit);
       display: flex;
@@ -746,9 +796,8 @@
         <a href="#products">独立产品</a>
         <a href="#aigc">AIGC 作品</a>
         <a href="blog/index.html">博客</a>
-        <a href="#contact">联系</a>
+        <a href="#contact">关于</a>
       </nav>
-      <div class="header-clock"><i></i><span id="clock">SH --:--</span></div>
     </header>
 
     <main class="bento">
@@ -1098,9 +1147,6 @@
           <div class="card-label" style="margin-bottom: 2px;">Get In Touch</div>
           <h2>想聊聊视觉系统、AIGC 落地或独立产品？</h2>
           <p>欢迎随时写信给我，也可以在下面的平台关注我的创作与开发日常。</p>
-          <div class="social-row">
-            <a class="social-chip" href="https://github.com/DavidLee2026" target="_blank" rel="noopener">GitHub ↗</a>
-          </div>
         </div>
         <div class="btn-row">
           <a href="mailto:hello@davidlee-lab.com" class="btn">写信给我 →</a>
@@ -1114,6 +1160,27 @@
   </div>
 
   <div class="gh-tip" id="ghTip" role="status"></div>
+
+  <button class="to-top" id="toTop" type="button" aria-label="回到顶部">
+    <span class="to-top__label">回到顶部</span>
+    <span class="to-top__circle" aria-hidden="true">↑</span>
+  </button>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toTop');
+      if (!btn) return;
+      var onScroll = function () {
+        if (window.scrollY > 480) btn.classList.add('on');
+        else btn.classList.remove('on');
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
 
   <script>
     (function () {
